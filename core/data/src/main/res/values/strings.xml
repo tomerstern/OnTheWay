@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_new_package_name">חבילה חדשה</string>
+    <string name="channel_new_package_desc">התראה כשחבילה חדשה מתגלה בסריקת המייל</string>
+    <string name="channel_new_suggestion_name">הצעה ממתינה</string>
+    <string name="channel_new_suggestion_desc">התראה כשיש מספר מעקב חדש הממתין לאישור</string>
+    <string name="channel_in_transit_name">בדרך</string>
+    <string name="channel_in_transit_desc">עדכוני מעקב שהחבילה בדרך</string>
+    <string name="channel_arrived_or_customs_name">הגיע / במכס</string>
+    <string name="channel_arrived_or_customs_desc">החבילה הגיעה לישראל או נמצאת במכס</string>
+    <string name="channel_out_for_delivery_name">יצא לחלוקה</string>
+    <string name="channel_out_for_delivery_desc">החבילה יצאה לחלוקה</string>
+    <string name="channel_ready_for_pickup_name">מוכן לאיסוף</string>
+    <string name="channel_ready_for_pickup_desc">החבילה מוכנה לאיסוף בנקודת חלוקה</string>
+    <string name="channel_delivered_name">נמסר</string>
+    <string name="channel_delivered_desc">החבילה נמסרה בהצלחה</string>
+    <string name="channel_problem_name">בעיה בשילוח</string>
+    <string name="channel_problem_desc">עיכוב, ניסיון מסירה כושל או בעיה אחרת</string>
+
+    <string name="notification_new_packages_title">חבילות חדשות התגלו</string>
+    <string name="notification_new_packages_body">%1$d חבילות חדשות נוספו למעקב</string>
+    <string name="notification_new_suggestions_title">הצעות חדשות ממתינות</string>
+    <string name="notification_new_suggestions_body">%1$d הצעות חדשות ממתינות לאישור</string>
+    <string name="notification_new_suggestion_single_title">הצעה חדשה ממתינה לאישור</string>
+    <string name="notification_new_order_suggestion_body">הזמנה חדשה מ-%1$s</string>
+    <string name="notification_new_suggestion_single_body">מספר מעקב חדש: %1$s</string>
+    <string name="notification_action_approve">הוסף</string>
+    <string name="notification_action_reject">דחה</string>
+    <string name="notification_status_update_title">%1$s</string>
+    <string name="notification_status_update_body_with_product">%1$s: %2$s</string>
+    <string name="notification_unknown_product">חבילה</string>
+    <string name="notification_action_archive">העבר לארכיון</string>
+
+    <string name="status_info_received">נקלט במערכת</string>
+    <string name="status_in_transit">בדרך</string>
+    <string name="status_arrived_in_destination_country">הגיע לישראל</string>
+    <string name="status_customs">במכס</string>
+    <string name="status_out_for_delivery">יצא לחלוקה</string>
+    <string name="status_ready_for_pickup">מוכן לאיסוף</string>
+    <string name="status_delivered">נמסר</string>
+    <string name="status_failed_attempt">ניסיון מסירה נכשל</string>
+    <string name="status_exception">בעיה בשילוח</string>
+    <string name="status_not_found">לא נמצא מידע</string>
+    <string name="status_stale">ללא עדכון</string>
+</resources>

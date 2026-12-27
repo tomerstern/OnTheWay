@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_new_package_name">New package</string>
+    <string name="channel_new_package_desc">Notified when a new package is detected during a mailbox scan</string>
+    <string name="channel_new_suggestion_name">Pending suggestion</string>
+    <string name="channel_new_suggestion_desc">Notified when a new tracking number is awaiting approval</string>
+    <string name="channel_in_transit_name">In transit</string>
+    <string name="channel_in_transit_desc">Tracking updates while the package is in transit</string>
+    <string name="channel_arrived_or_customs_name">Arrived / in customs</string>
+    <string name="channel_arrived_or_customs_desc">The package arrived in Israel or is in customs</string>
+    <string name="channel_out_for_delivery_name">Out for delivery</string>
+    <string name="channel_out_for_delivery_desc">The package is out for delivery</string>
+    <string name="channel_ready_for_pickup_name">Ready for pickup</string>
+    <string name="channel_ready_for_pickup_desc">The package is ready for pickup at a delivery point</string>
+    <string name="channel_delivered_name">Delivered</string>
+    <string name="channel_delivered_desc">The package was delivered successfully</string>
+    <string name="channel_problem_name">Shipping problem</string>
+    <string name="channel_problem_desc">A delay, failed delivery attempt, or other problem</string>
+
+    <string name="notification_new_packages_title">New packages detected</string>
+    <string name="notification_new_packages_body">%1$d new packages added to tracking</string>
+    <string name="notification_new_suggestions_title">New suggestions pending</string>
+    <string name="notification_new_suggestions_body">%1$d new suggestions awaiting approval</string>
+    <string name="notification_new_suggestion_single_title">A new suggestion is pending</string>
+    <string name="notification_new_order_suggestion_body">New order from %1$s</string>
+    <string name="notification_new_suggestion_single_body">New tracking number: %1$s</string>
+    <string name="notification_action_approve">Add</string>
+    <string name="notification_action_reject">Reject</string>
+    <string name="notification_status_update_title">%1$s</string>
+    <string name="notification_status_update_body_with_product">%1$s: %2$s</string>
+    <string name="notification_unknown_product">Package</string>
+    <string name="notification_action_archive">Archive</string>
+
+    <string name="status_info_received">Info received</string>
+    <string name="status_in_transit">In transit</string>
+    <string name="status_arrived_in_destination_country">Arrived in Israel</string>
+    <string name="status_customs">In customs</string>
+    <string name="status_out_for_delivery">Out for delivery</string>
+    <string name="status_ready_for_pickup">Ready for pickup</string>
+    <string name="status_delivered">Delivered</string>
+    <string name="status_failed_attempt">Delivery attempt failed</string>
+    <string name="status_exception">Shipping problem</string>
+    <string name="status_not_found">No information found</string>
+    <string name="status_stale">No update</string>
+</resources>

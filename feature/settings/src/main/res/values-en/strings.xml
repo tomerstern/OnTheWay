@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_account_header">Connected Gmail account</string>
+    <string name="settings_not_signed_in">Not signed in</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_tracking_provider_header">Tracking provider</string>
+    <string name="settings_api_key_label">API key</string>
+    <string name="settings_api_key_set">API key is set - enter a new one to replace it</string>
+    <string name="settings_api_key_save">Save key</string>
+    <string name="settings_refresh_interval_header">Refresh interval</string>
+    <string name="settings_refresh_interval_minutes">%1$d min</string>
+    <string name="settings_last_sync">Last sync: %1$s</string>
+    <string name="settings_last_sync_never">Never</string>
+    <string name="settings_scan_now">Scan now</string>
+    <string name="settings_email_history_header">Tracking history from emails</string>
+    <string name="settings_email_history_description">Searches your whole mailbox (no date limit) for status updates for every package, including ones scanned before this feature existed</string>
+    <string name="settings_email_history_refresh">Refresh history from emails</string>
+    <string name="settings_email_history_running">Refreshing history…</string>
+    <string name="settings_notifications_header">Notifications</string>
+    <string name="settings_notifications_disable_all">Turn all off</string>
+    <string name="settings_notifications_enable_all">Turn all on</string>
+    <string name="settings_api_key_show_cd">Show key</string>
+    <string name="settings_api_key_hide_cd">Hide key</string>
+    <string name="settings_appearance_header">Appearance</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_language_header">Language</string>
+    <string name="settings_language_system">Follow system</string>
+    <string name="settings_quota_header">Tracking quota</string>
+    <string name="settings_quota_usage_monthly">%1$d of %2$s used this month</string>
+    <string name="settings_quota_usage_onetime">%1$s of %2$s remaining (one-time, never renews)</string>
+    <string name="settings_quota_renews">Renews on %1$s</string>
+    <string name="settings_quota_renewal_not_set">Renewal date not set</string>
+    <string name="settings_quota_renewal_date_label">Next renewal date (yyyy-MM-dd)</string>
+    <string name="settings_quota_renewal_date_save">Save renewal date</string>
+    <string name="settings_quota_used_label">Used</string>
+    <string name="settings_quota_limit_label">Quota (blank = unlimited)</string>
+    <string name="settings_quota_limit_save">Save</string>
+    <string name="settings_email_coverage_threshold_header">Israel Post / AliExpress: fall back to provider after</string>
+    <string name="settings_email_coverage_threshold_days">%1$d days</string>
+    <string name="settings_auto_archive_header">Automatically move to archive after delivery</string>
+    <string name="settings_auto_archive_never">Never</string>
+    <string name="settings_auto_archive_immediately">Immediately</string>
+    <string name="settings_auto_archive_days">After %1$d days</string>
+</resources>

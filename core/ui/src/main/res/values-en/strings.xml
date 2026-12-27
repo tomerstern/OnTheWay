@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="package_product_placeholder_with_store">Package from %1$s</string>
+    <string name="package_product_placeholder_unknown">Package with no product name</string>
+
+    <string name="status_info_received">Info received</string>
+    <string name="status_in_transit">In transit</string>
+    <string name="status_arrived_in_destination_country">Arrived in Israel</string>
+    <string name="status_customs">In customs</string>
+    <string name="status_out_for_delivery">Out for delivery</string>
+    <string name="status_ready_for_pickup">Ready for pickup</string>
+    <string name="status_delivered">Delivered</string>
+    <string name="status_failed_attempt">Delivery attempt failed</string>
+    <string name="status_exception">Shipping problem</string>
+    <string name="status_not_found">No information found</string>
+    <string name="status_stale">No update</string>
+
+    <string name="carrier_israel_post">Israel Post</string>
+    <string name="carrier_bar_ltd">Bar Distribution</string>
+
+    <string name="tracking_number_copy_cd">Copy tracking number</string>
+    <string name="tracking_number_copied">Tracking number copied</string>
+
+    <string name="relative_time_just_now">Just now</string>
+    <plurals name="relative_time_minutes">
+        <item quantity="one">%d minute ago</item>
+        <item quantity="other">%d minutes ago</item>
+    </plurals>
+    <plurals name="relative_time_hours">
+        <item quantity="one">%d hour ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <plurals name="relative_time_days">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+</resources>

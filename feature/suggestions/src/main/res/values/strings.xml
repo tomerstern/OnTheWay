@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suggestions_placeholder">אין הצעות ממתינות לאישור</string>
+    <string name="suggestions_empty_title">הכל מעודכן!</string>
+    <string name="suggestions_approve">אשר והוסף</string>
+    <string name="suggestions_reject">דחה</string>
+    <plurals name="suggestions_banner_title">
+        <item quantity="one">אותר משלוח חדש במייל</item>
+        <item quantity="other">אותרו %1$d משלוחים חדשים במייל</item>
+    </plurals>
+    <string name="suggestions_approve_all">אשר הכל</string>
+    <string name="suggestions_approve_all_confirm_title">לאשר את כל ההצעות?</string>
+    <string name="suggestions_approve_all_confirm_message">כל %1$d ההצעות הממתינות יתווספו כחבילות למעקב.</string>
+    <string name="suggestions_approve_all_confirm_action">אשר הכל</string>
+    <string name="suggestions_approve_all_confirm_cancel">ביטול</string>
+    <string name="suggestions_meta_source">מקור</string>
+    <string name="suggestions_meta_detected">זוהה</string>
+    <string name="suggestions_meta_type">סוג</string>
+    <string name="suggestions_type_order">הזמנה מחנות</string>
+    <string name="suggestions_type_store">הודעה מחנות</string>
+    <string name="suggestions_type_shipping">הודעת שילוח</string>
+    <string name="suggestions_type_email">אימייל</string>
+    <string name="suggestions_meta_source_unknown">לא ידוע</string>
+</resources>

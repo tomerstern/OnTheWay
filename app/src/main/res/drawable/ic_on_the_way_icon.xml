@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from on-the-way-logos/on-the-way-icon.svg (flat shapes, no gradients/text, so a direct VectorDrawable port). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="38dp"
+    android:viewportWidth="400"
+    android:viewportHeight="380">
+    <!-- Layer 1: Back/right swoosh arc (white outline UNDERNEATH, then purple fill ON TOP) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="10"
+        android:strokeLineJoin="round"
+        android:pathData="M 332 104 C 368 102, 376 136, 336 172 L 326 164 C 354 138, 352 118, 326 116 Z" />
+    <path
+        android:fillColor="#6E30F7"
+        android:pathData="M 332 104 C 368 102, 376 136, 336 172 L 326 164 C 354 138, 352 118, 326 116 Z" />
+
+    <!-- Layer 2: Isometric Box Base (white outline UNDERNEATH, then green fill ON TOP) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="10"
+        android:strokeLineJoin="round"
+        android:pathData="M200,72 L308,128 L308,244 L200,302 L92,244 L92,128 Z" />
+    <path
+        android:fillColor="#08E66E"
+        android:pathData="M200,72 L308,128 L308,244 L200,302 L92,244 L92,128 Z" />
+
+    <!-- Top face cutouts -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,88 L242,110 L156,156 L114,134 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M256,118 L292,137 L206,183 L170,164 Z" />
+
+    <!-- Front-left face cutout with green tape tab -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M108,150 L192,194 L192,284 L108,240 Z" />
+    <path
+        android:fillColor="#08E66E"
+        android:pathData="M136,164 L166,180 L166,222 L136,206 Z" />
+
+    <!-- Layer 3: Front/left swoosh arrow (white outline UNDERNEATH, then purple fill ON TOP) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="10"
+        android:strokeLineJoin="round"
+        android:pathData="M 78 262
+             C 34 256, 30 222, 86 204
+             L 86 218
+             C 56 230, 56 248, 92 250
+             C 138 252, 198 238, 250 212
+             L 242 194
+             L 310 192
+             L 272 248
+             L 262 228
+             C 202 258, 134 270, 78 262 Z" />
+    <path
+        android:fillColor="#6E30F7"
+        android:pathData="M 78 262
+             C 34 256, 30 222, 86 204
+             L 86 218
+             C 56 230, 56 248, 92 250
+             C 138 252, 198 238, 250 212
+             L 242 194
+             L 310 192
+             L 272 248
+             L 262 228
+             C 202 258, 134 270, 78 262 Z" />
+</vector>

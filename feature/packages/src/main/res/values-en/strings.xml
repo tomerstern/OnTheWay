@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="packages_placeholder">No packages being tracked yet</string>
+    <string name="packages_scan_now">Scan now</string>
+    <string name="packages_scanning_progress">Scanning… %1$d/%2$d</string>
+    <string name="packages_scan_succeeded">Scanned %1$d emails, %2$d new packages, %3$d suggestions</string>
+    <string name="packages_scan_failed">Scan failed: %1$s</string>
+    <string name="packages_add_fab">Add package</string>
+    <string name="packages_add_dialog_title">Add package</string>
+    <string name="packages_add_tracking_number">Tracking number</string>
+    <string name="packages_add_product_name">Product name (optional)</string>
+    <string name="packages_add_confirm">Add</string>
+    <string name="packages_add_cancel">Cancel</string>
+    <string name="packages_clipboard_found">Tracking number found in clipboard: %1$s - add it?</string>
+    <string name="packages_clipboard_add">Add</string>
+    <string name="packages_clipboard_dismiss">Dismiss</string>
+    <string name="packages_notifications_disabled_banner">Notifications are disabled for this app</string>
+    <string name="packages_notifications_fix">Enable</string>
+    <string name="packages_gmail_reconsent_banner">Gmail access needs to be re-authorized</string>
+    <string name="packages_gmail_reconsent_fix">Reconnect</string>
+    <string name="packages_filter_all">All</string>
+    <string name="packages_filter_in_transit">In transit</string>
+    <string name="packages_filter_delivered">Delivered</string>
+    <string name="packages_search_placeholder">Search by name, store, or tracking number…</string>
+    <string name="packages_empty_filtered_title">No matching packages found</string>
+    <string name="packages_empty_filtered_subtitle">Try changing the filter or search terms</string>
+    <string name="packages_archive_confirm_title">Move to archive</string>
+    <string name="packages_archive_confirm_message">Move \"%1$s\" to the archive?</string>
+    <string name="packages_archive_confirm_action">Move to archive</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome">Welcome to OnTheWay</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_sign_in">Sign in with Google</string>
+    <string name="onboarding_signed_in_as">Signed in as %1$s</string>
+    <string name="onboarding_request_notifications">Allow notifications</string>
+    <string name="onboarding_request_battery">Disable battery optimization (recommended for on-time scanning)</string>
+    <string name="onboarding_api_key_title">Tracking provider API key (Ship24)</string>
+    <string name="onboarding_api_key_label">API key</string>
+    <string name="onboarding_api_key_save">Save and continue</string>
+    <string name="onboarding_api_key_skip">Skip for now (add it later in Settings)</string>
+</resources>

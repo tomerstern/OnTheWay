@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="package_product_placeholder_with_store">חבילה מ-%1$s</string>
+    <string name="package_product_placeholder_unknown">חבילה ללא שם מוצר</string>
+
+    <string name="status_info_received">נקלט במערכת</string>
+    <string name="status_in_transit">בדרך</string>
+    <string name="status_arrived_in_destination_country">הגיע לישראל</string>
+    <string name="status_customs">במכס</string>
+    <string name="status_out_for_delivery">יצא לחלוקה</string>
+    <string name="status_ready_for_pickup">מוכן לאיסוף</string>
+    <string name="status_delivered">נמסר</string>
+    <string name="status_failed_attempt">ניסיון מסירה נכשל</string>
+    <string name="status_exception">בעיה בשילוח</string>
+    <string name="status_not_found">לא נמצא מידע</string>
+    <string name="status_stale">ללא עדכון</string>
+
+    <string name="carrier_israel_post">דואר ישראל</string>
+    <string name="carrier_bar_ltd">בר הפצה</string>
+
+    <string name="tracking_number_copy_cd">העתק מספר מעקב</string>
+    <string name="tracking_number_copied">מספר המעקב הועתק</string>
+
+    <string name="relative_time_just_now">הרגע</string>
+    <plurals name="relative_time_minutes">
+        <item quantity="one">לפני דקה</item>
+        <item quantity="two">לפני שתי דקות</item>
+        <item quantity="other">לפני %d דקות</item>
+    </plurals>
+    <plurals name="relative_time_hours">
+        <item quantity="one">לפני שעה</item>
+        <item quantity="two">לפני שעתיים</item>
+        <item quantity="other">לפני %d שעות</item>
+    </plurals>
+    <plurals name="relative_time_days">
+        <item quantity="one">לפני יום</item>
+        <item quantity="two">לפני יומיים</item>
+        <item quantity="other">לפני %d ימים</item>
+    </plurals>
+</resources>

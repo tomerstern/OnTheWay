@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_welcome">ברוכים הבאים ל-OnTheWay</string>
+    <string name="onboarding_continue">המשך</string>
+    <string name="onboarding_sign_in">התחברות עם Google</string>
+    <string name="onboarding_signed_in_as">מחובר כ-%1$s</string>
+    <string name="onboarding_request_notifications">אפשר התראות</string>
+    <string name="onboarding_request_battery">בטל אופטימיזציית סוללה (מומלץ לסריקה בזמן)</string>
+    <string name="onboarding_api_key_title">מפתח API למעקב משלוחים (Ship24)</string>
+    <string name="onboarding_api_key_label">מפתח API</string>
+    <string name="onboarding_api_key_save">שמור והמשך</string>
+    <string name="onboarding_api_key_skip">דלג לעת עתה (אפשר להוסיף מאוחר יותר בהגדרות)</string>
+</resources>

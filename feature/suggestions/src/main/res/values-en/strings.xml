@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suggestions_placeholder">No suggestions pending approval</string>
+    <string name="suggestions_empty_title">All caught up!</string>
+    <string name="suggestions_approve">Approve &amp; add</string>
+    <string name="suggestions_reject">Reject</string>
+    <plurals name="suggestions_banner_title">
+        <item quantity="one">%1$d new shipment detected in your email</item>
+        <item quantity="other">%1$d new shipments detected in your email</item>
+    </plurals>
+    <string name="suggestions_approve_all">Approve all</string>
+    <string name="suggestions_approve_all_confirm_title">Approve all suggestions?</string>
+    <string name="suggestions_approve_all_confirm_message">All %1$d pending suggestions will be added as tracked packages.</string>
+    <string name="suggestions_approve_all_confirm_action">Approve all</string>
+    <string name="suggestions_approve_all_confirm_cancel">Cancel</string>
+    <string name="suggestions_meta_source">Source</string>
+    <string name="suggestions_meta_detected">Detected</string>
+    <string name="suggestions_meta_type">Type</string>
+    <string name="suggestions_type_order">Store order</string>
+    <string name="suggestions_type_store">Store email</string>
+    <string name="suggestions_type_shipping">Shipping notice</string>
+    <string name="suggestions_type_email">Email</string>
+    <string name="suggestions_meta_source_unknown">Unknown</string>
+</resources>

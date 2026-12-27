@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_account_header">חשבון Gmail מחובר</string>
+    <string name="settings_not_signed_in">לא מחובר</string>
+    <string name="settings_sign_out">התנתק</string>
+    <string name="settings_tracking_provider_header">ספק מעקב</string>
+    <string name="settings_api_key_label">מפתח API</string>
+    <string name="settings_api_key_set">מפתח API מוגדר - הזן מפתח חדש להחלפה</string>
+    <string name="settings_api_key_save">שמור מפתח</string>
+    <string name="settings_refresh_interval_header">תדירות רענון</string>
+    <string name="settings_refresh_interval_minutes">%1$d דק\'</string>
+    <string name="settings_last_sync">סנכרון אחרון: %1$s</string>
+    <string name="settings_last_sync_never">מעולם לא</string>
+    <string name="settings_scan_now">סרוק עכשיו</string>
+    <string name="settings_email_history_header">היסטוריית מעקב מהמיילים</string>
+    <string name="settings_email_history_description">מחפש בכל תיבת המייל (ללא הגבלת תאריך) אחר עדכוני סטטוס עבור כל חבילה, כולל חבילות שנסרקו לפני שהתכונה הזו נוספה</string>
+    <string name="settings_email_history_refresh">רענן היסטוריה מהמיילים</string>
+    <string name="settings_email_history_running">מרענן היסטוריה…</string>
+    <string name="settings_notifications_header">התראות</string>
+    <string name="settings_notifications_disable_all">כבה הכל</string>
+    <string name="settings_notifications_enable_all">הפעל הכל</string>
+    <string name="settings_api_key_show_cd">הצג מפתח</string>
+    <string name="settings_api_key_hide_cd">הסתר מפתח</string>
+    <string name="settings_appearance_header">מראה</string>
+    <string name="settings_theme_light">בהיר</string>
+    <string name="settings_theme_dark">כהה</string>
+    <string name="settings_theme_system">לפי המערכת</string>
+    <string name="settings_language_header">שפה</string>
+    <string name="settings_language_system">לפי המערכת</string>
+    <!-- Each language is always named in itself, so it can be found from the other one. -->
+    <string name="settings_language_hebrew" translatable="false">עברית</string>
+    <string name="settings_language_english" translatable="false">English</string>
+    <string name="settings_quota_header">מכסת מעקב</string>
+    <string name="settings_quota_usage_monthly">%1$d מתוך %2$s נוצלו החודש</string>
+    <string name="settings_quota_usage_onetime">נותרו %1$s מתוך %2$s (חד-פעמי, ללא חידוש)</string>
+    <string name="settings_quota_renews">מתחדש ב-%1$s</string>
+    <string name="settings_quota_renewal_not_set">תאריך החידוש לא הוגדר</string>
+    <string name="settings_quota_renewal_date_label">תאריך חידוש הבא (yyyy-MM-dd)</string>
+    <string name="settings_quota_renewal_date_save">שמור תאריך חידוש</string>
+    <string name="settings_quota_used_label">נוצלו</string>
+    <string name="settings_quota_limit_label">מכסה (ריק = ללא הגבלה)</string>
+    <string name="settings_quota_limit_save">שמור</string>
+    <string name="settings_email_coverage_threshold_header">דואר ישראל / AliExpress: חזור לספק אחרי</string>
+    <string name="settings_email_coverage_threshold_days">%1$d ימים</string>
+    <string name="settings_auto_archive_header">העברה אוטומטית לארכיון לאחר מסירה</string>
+    <string name="settings_auto_archive_never">לעולם לא</string>
+    <string name="settings_auto_archive_immediately">מיד</string>
+    <string name="settings_auto_archive_days">אחרי %1$d ימים</string>
+</resources>

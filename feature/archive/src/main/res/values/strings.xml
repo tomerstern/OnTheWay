@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_placeholder">הארכיון ריק</string>
+    <string name="archive_title">ארכיון</string>
+    <string name="archive_search_placeholder">חפש בארכיון…</string>
+    <string name="archive_empty_filtered_title">לא נמצאו פריטים תואמים</string>
+    <string name="archive_restore">שחזר</string>
+    <string name="archive_delete">מחק</string>
+    <string name="archive_delete_confirm_title">מחיקה לצמיתות</string>
+    <string name="archive_delete_confirm_message">החבילה תימחק לצמיתות ולא ניתן יהיה לשחזר אותה. להמשיך?</string>
+    <string name="archive_delete_confirm">מחק</string>
+    <string name="archive_delete_cancel">ביטול</string>
+</resources>

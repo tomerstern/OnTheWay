@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- intentionally no details_placeholder - replaced by real content once a package exists -->
+    <string name="details_order_number">מספר הזמנה: %1$s</string>
+    <string name="details_tracking_numbers_header">מספרי מעקב</string>
+    <string name="details_save">שמור</string>
+    <string name="details_copy">העתק</string>
+    <string name="details_open_amazon_tracking">עקוב אחר ההזמנה באמזון</string>
+    <string name="details_open_store_order">פתח את ההזמנה באתר החנות</string>
+    <string name="details_add_tracking_number">הוסף מספר מעקב</string>
+    <string name="details_add_tracking_number_title">הוספת מספר מעקב</string>
+    <string name="details_add_tracking_number_label">מספר מעקב</string>
+    <string name="details_add_tracking_number_confirm">הוסף</string>
+    <string name="details_add_tracking_number_added">מספר המעקב נוסף</string>
+    <string name="details_add_tracking_number_already_exists">מספר המעקב הזה כבר קיים</string>
+    <string name="details_resume_tracking">המשך מעקב</string>
+    <string name="details_timeline_header">היסטוריית מעקב</string>
+    <string name="details_archive">העבר לארכיון</string>
+    <string name="details_restore">שחזר</string>
+    <string name="details_delete">מחק</string>
+    <string name="details_delete_confirm_title">מחיקה לצמיתות</string>
+    <string name="details_delete_confirm_message">החבילה תימחק לצמיתות ולא ניתן יהיה לשחזר אותה. להמשיך?</string>
+    <string name="details_delete_cancel">ביטול</string>
+    <string name="details_close">סגור</string>
+    <string name="details_event_source_email">עודכן מתוך מייל</string>
+    <string name="details_event_source_provider">עודכן מספק המעקב</string>
+</resources>

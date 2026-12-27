@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_placeholder">The archive is empty</string>
+    <string name="archive_title">Archive</string>
+    <string name="archive_search_placeholder">Search the archive…</string>
+    <string name="archive_empty_filtered_title">No matching items found</string>
+    <string name="archive_restore">Restore</string>
+    <string name="archive_delete">Delete</string>
+    <string name="archive_delete_confirm_title">Delete permanently</string>
+    <string name="archive_delete_confirm_message">The package will be permanently deleted and cannot be restored. Continue?</string>
+    <string name="archive_delete_confirm">Delete</string>
+    <string name="archive_delete_cancel">Cancel</string>
+</resources>

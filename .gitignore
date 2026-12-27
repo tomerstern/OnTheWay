@@ -1,0 +1,25 @@
+*.iml
+.gradle/
+.idea/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+!debug.keystore
+
+# Sample emails used for manually testing the detection engine (SPEC.md section 5) - not project source.
+test-emails/
+
+# Ad-hoc gradle output redirected to the project root while debugging - not project source.
+/*.txt
+
+# Real device DB backups (scripts/backup-device-db.ps1) - contain real user data, never commit these.
+backups/
+
+# Reference screenshots of the real app show real account data - never commit these.
+design-ref/Screenshot_*.jpg

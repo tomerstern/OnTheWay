@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">on the way</string>
+    <string name="nav_packages">חבילות</string>
+    <string name="nav_suggestions">הצעות</string>
+    <string name="nav_archive">ארכיון</string>
+    <string name="nav_settings">הגדרות</string>
+    <string name="app_brand_name" translatable="false">On The Way</string>
+    <string name="app_last_synced">סונכרן %1$s</string>
+    <string name="app_never_synced">טרם בוצע סנכרון</string>
+    <string name="app_scanning_label">סורק…</string>
+    <string name="app_scanning_progress">סורק… (%1$d/%2$d)</string>
+    <string name="app_scan_result_summary">%1$d אימיילים נסרקו · %2$d חבילות חדשות · %3$d עודכנו</string>
+    <string name="app_not_signed_in">לא מחובר - עברו למסך ההרשמה</string>
+    <string name="app_scan_failed">הסריקה נכשלה</string>
+    <string name="app_scan_failed_with_message">הסריקה נכשלה: %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_order_number">Order number: %1$s</string>
+    <string name="details_tracking_numbers_header">Tracking numbers</string>
+    <string name="details_save">Save</string>
+    <string name="details_copy">Copy</string>
+    <string name="details_open_amazon_tracking">Track order on Amazon</string>
+    <string name="details_open_store_order">Open order on the store\'s site</string>
+    <string name="details_add_tracking_number">Add tracking number</string>
+    <string name="details_add_tracking_number_title">Add a tracking number</string>
+    <string name="details_add_tracking_number_label">Tracking number</string>
+    <string name="details_add_tracking_number_confirm">Add</string>
+    <string name="details_add_tracking_number_added">Tracking number added</string>
+    <string name="details_add_tracking_number_already_exists">That tracking number already exists</string>
+    <string name="details_resume_tracking">Resume tracking</string>
+    <string name="details_timeline_header">Tracking history</string>
+    <string name="details_archive">Archive</string>
+    <string name="details_restore">Restore</string>
+    <string name="details_delete">Delete</string>
+    <string name="details_delete_confirm_title">Delete permanently</string>
+    <string name="details_delete_confirm_message">The package will be permanently deleted and cannot be restored. Continue?</string>
+    <string name="details_delete_cancel">Cancel</string>
+    <string name="details_close">Close</string>
+    <string name="details_event_source_email">Updated from an email</string>
+    <string name="details_event_source_provider">Updated from the tracking provider</string>
+</resources>
