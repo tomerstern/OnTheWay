@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_account_header">Connected Gmail account</string>
-    <string name="settings_not_signed_in">Not signed in</string>
-    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_account_header">Gmail account</string>
+    <string name="settings_not_signed_in">Not connected. Connecting Gmail also finds packages in your emails.</string>
+    <string name="settings_connect_gmail">Connect Gmail</string>
+    <string name="settings_connect_gmail_failed">Gmail was not connected. You can try again.</string>
+    <string name="settings_sign_out">Disconnect Gmail</string>
     <string name="settings_tracking_provider_header">Tracking provider</string>
     <string name="settings_api_key_label">API key</string>
     <string name="settings_api_key_set">API key is set - enter a new one to replace it</string>
     <string name="settings_api_key_save">Save key</string>
+    <string name="settings_api_key_get">Tap here to get a free API key</string>
     <string name="settings_refresh_interval_header">Refresh interval</string>
     <string name="settings_refresh_interval_minutes">%1$d min</string>
     <string name="settings_last_sync">Last sync: %1$s</string>
     <string name="settings_last_sync_never">Never</string>
     <string name="settings_scan_now">Scan now</string>
     <string name="settings_email_history_header">Tracking history from emails</string>
-    <string name="settings_email_history_description">Searches your whole mailbox (no date limit) for status updates for every package, including ones scanned before this feature existed</string>
+    <string name="settings_email_history_description">Searches the last year of your mailbox for status updates for every package, including ones scanned before this feature existed</string>
     <string name="settings_email_history_refresh">Refresh history from emails</string>
     <string name="settings_email_history_running">Refreshing history…</string>
     <string name="settings_notifications_header">Notifications</string>
@@ -37,10 +40,15 @@
     <string name="settings_quota_used_label">Used</string>
     <string name="settings_quota_limit_label">Quota (blank = unlimited)</string>
     <string name="settings_quota_limit_save">Save</string>
-    <string name="settings_email_coverage_threshold_header">Israel Post / AliExpress: fall back to provider after</string>
+    <string name="settings_email_coverage_threshold_header">Days to wait for an email or text before using quota</string>
+    <string name="settings_email_coverage_threshold_note">For Israel Post and AliExpress packages</string>
     <string name="settings_email_coverage_threshold_days">%1$d days</string>
     <string name="settings_auto_archive_header">Automatically move to archive after delivery</string>
     <string name="settings_auto_archive_never">Never</string>
     <string name="settings_auto_archive_immediately">Immediately</string>
     <string name="settings_auto_archive_days">After %1$d days</string>
+    <string name="settings_sms_header">Scan text messages</string>
+    <string name="settings_sms_description">Adds updates from shipment messages, including where a package is waiting. Messages are read only on this phone and are never sent anywhere.</string>
+    <string name="settings_sms_permission_missing">The app isn\'t allowed to read text messages.</string>
+    <string name="settings_sms_open_settings">Open app settings</string>
 </resources>

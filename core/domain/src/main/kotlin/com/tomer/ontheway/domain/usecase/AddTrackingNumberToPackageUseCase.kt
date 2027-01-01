@@ -1,6 +1,7 @@
 package com.tomer.ontheway.domain.usecase
 
 import com.tomer.ontheway.domain.detection.TestTrackingNumberFilter
+import com.tomer.ontheway.domain.model.Carrier
 import com.tomer.ontheway.domain.model.NormalizedStatus
 import com.tomer.ontheway.domain.model.Package
 import com.tomer.ontheway.domain.repository.PackageRepository
@@ -8,6 +9,7 @@ import com.tomer.ontheway.domain.repository.ProviderQuotaRepository
 import com.tomer.ontheway.domain.resolver.CarrierResolver
 import com.tomer.ontheway.domain.tracking.TrackingProviderRegistry
 import com.tomer.ontheway.domain.util.TimeProvider
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Lets the user attach an extra tracking number to a package they're already viewing in Details -
@@ -33,12 +35,13 @@ class AddTrackingNumberToPackageUseCase(
     private val providerQuotaRepository: ProviderQuotaRepository,
     private val timeProvider: TimeProvider,
 ) {
-    suspend fun add(userId: String, pkg: Package, trackingNumber: String): AddTrackingNumberResult {
+    /** [knownCarrier] is for a caller that already knows who carries it; otherwise it is worked out from the number. */
+    suspend fun add(userId: String, pkg: Package, trackingNumber: String, knownCarrier: Carrier = Carrier.UNKNOWN): AddTrackingNumberResult {
         val normalized = trackingNumber.trim().uppercase()
         if (normalized.isBlank()) return AddTrackingNumberResult.InvalidInput
         if (packageRepository.trackingNumberExists(normalized)) return AddTrackingNumberResult.AlreadyExists
 
-        val carrier = carrierResolver.resolve(normalized)
+        val carrier = knownCarrier.takeIf { it != Carrier.UNKNOWN } ?: carrierResolver.resolve(normalized)
         val now = timeProvider.nowEpochMillis()
         packageRepository.addTrackingNumber(pkg.id, userId, normalized, carrier, now)
 
@@ -52,7 +55,14 @@ class AddTrackingNumberToPackageUseCase(
                 quota.limit == null || quota.used < quota.limit
             }
             if (chosenProviderId != null) {
-                val registered = trackingProviderRegistry.provider(chosenProviderId).register(listOf(normalized))
+                // The number is already saved. With no connection it simply stays on emails and texts.
+                val registered = try {
+                    trackingProviderRegistry.provider(chosenProviderId).register(listOf(normalized))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emptyList()
+                }
                 val trackerId = registered.firstOrNull { it.trackingNumber == normalized }?.trackerId
                 if (trackerId != null) {
                     val trackingNumberId = packageRepository.findTrackingNumberId(normalized)

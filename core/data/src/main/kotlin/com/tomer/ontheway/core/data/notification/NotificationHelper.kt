@@ -129,7 +129,7 @@ class NotificationHelper @Inject constructor(
             type = type,
             notificationId = notificationId,
             title = localizedContext.getString(R.string.notification_status_update_title, statusLabel),
-            body = localizedContext.getString(R.string.notification_status_update_body_with_product, productLabel, statusLabel),
+            body = localizedContext.getString(R.string.notification_status_update_body_with_product, productLabel, change.pickupPlace ?: statusLabel),
             deepLink = NotificationDeepLink.OpenPackage(change.packageId),
             actions = if (type == NotificationType.DELIVERED) {
                 listOf(
@@ -191,6 +191,7 @@ class NotificationHelper @Inject constructor(
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
 

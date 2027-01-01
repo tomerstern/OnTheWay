@@ -6,8 +6,15 @@
     <string name="onboarding_signed_in_as">מחובר כ-%1$s</string>
     <string name="onboarding_request_notifications">אפשר התראות</string>
     <string name="onboarding_request_battery">בטל אופטימיזציית סוללה (מומלץ לסריקה בזמן)</string>
-    <string name="onboarding_api_key_title">מפתח API למעקב משלוחים (Ship24)</string>
-    <string name="onboarding_api_key_label">מפתח API</string>
+    <string name="onboarding_api_key_title">לא צריך מפתח מעקב. אם יש לכם מפתח API של Ship24, אפשר להזין אותו כאן למעקב רציף.</string>
+    <string name="onboarding_api_key_label">מפתח API (לא חובה)</string>
+    <string name="onboarding_api_key_get">לחץ כאן לקבלת מפתח API חינמי</string>
     <string name="onboarding_api_key_save">שמור והמשך</string>
-    <string name="onboarding_api_key_skip">דלג לעת עתה (אפשר להוסיף מאוחר יותר בהגדרות)</string>
+    <string name="onboarding_api_key_skip">המשך בלי מפתח (אפשר להוסיף בהגדרות)</string>
+    <string name="onboarding_gmail_explanation">חיבור Gmail מאפשר למצוא חבילות במיילים. אפשר גם להמשיך בלעדיו, ולחבר אותו אחר כך בהגדרות.</string>
+    <string name="onboarding_skip_gmail">המשך בלי Gmail</string>
+    <string name="onboarding_with_gmail">האפליקציה מתעדכנת מהמיילים, ומהודעות SMS אם מפעילים אותן בהגדרות.</string>
+    <string name="onboarding_without_gmail">בלי Gmail, אפשר להוסיף חבילות ידנית ולקבל עדכונים מהודעות SMS. ההודעות נקראות רק בטלפון הזה.</string>
+    <string name="onboarding_enable_sms">הפעל סריקת SMS</string>
+    <string name="onboarding_sms_enabled">סריקת SMS פעילה</string>
 </resources>

@@ -3,6 +3,9 @@
     <string name="suggestions_placeholder">No suggestions pending approval</string>
     <string name="suggestions_empty_title">All caught up!</string>
     <string name="suggestions_approve">Approve &amp; add</string>
+    <string name="suggestions_link">Link to package</string>
+    <string name="suggestions_link_title">Which package?</string>
+    <string name="suggestions_link_message">%1$s will be added to the package you pick, without opening a new one.</string>
     <string name="suggestions_reject">Reject</string>
     <plurals name="suggestions_banner_title">
         <item quantity="one">%1$d new shipment detected in your email</item>

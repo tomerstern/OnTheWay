@@ -119,6 +119,22 @@ private fun AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry
         DEFAULT_FADE_MILLIS
     }
 
+/**
+ * The only way to open a bottom-nav tab, from the bar or from a notification.
+ *
+ * [restoreTab] brings a tab back as it was left. It must stay false for Packages: that tab sits at the
+ * bottom of the back stack and is never popped, so popping down to it is enough. Navigation files the
+ * screens popped above it under Packages' own id, so "restoring" Packages could bring back the very
+ * screen the user is trying to leave. It is also false for a notification, which opens a specific item.
+ */
+private fun NavHostController.navigateToTab(route: String, restoreTab: Boolean) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = restoreTab
+    }
+}
+
 @Composable
 fun OnTheWayApp(
     navController: NavHostController = rememberNavController(),
@@ -212,16 +228,15 @@ private fun OnTheWayAppContent(
     LaunchedEffect(pendingDeepLink) {
         when (val target = pendingDeepLink?.target) {
             is NotificationDeepLink.OpenPackage -> {
-                navController.navigate(PackagesRoute.ROUTE) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
+                navController.navigateToTab(PackagesRoute.ROUTE, restoreTab = false)
                 selectedPackageId = target.packageId
             }
-            is NotificationDeepLink.OpenSuggestion -> navController.navigate(SuggestionsRoute.createRoute(target.suggestionId))
-            is NotificationDeepLink.OpenSuggestionsScreen -> navController.navigate(SuggestionsRoute.createRoute())
-            is NotificationDeepLink.OpenPackagesScreen -> navController.navigate(PackagesRoute.ROUTE)
+            is NotificationDeepLink.OpenSuggestion ->
+                navController.navigateToTab(SuggestionsRoute.createRoute(target.suggestionId), restoreTab = false)
+            is NotificationDeepLink.OpenSuggestionsScreen ->
+                navController.navigateToTab(SuggestionsRoute.createRoute(), restoreTab = false)
+            is NotificationDeepLink.OpenPackagesScreen ->
+                navController.navigateToTab(PackagesRoute.ROUTE, restoreTab = false)
             null -> Unit
         }
     }
@@ -243,12 +258,9 @@ private fun OnTheWayAppContent(
             is ScanUiState.Succeeded -> if (appViewModel.shouldShowScanResultToast()) {
                 appViewModel.consumeScanResult()
                 scanSnackbarHostState.showToast(
-                    message = resources.getString(
-                        R.string.app_scan_result_summary,
-                        state.emailsScanned,
-                        state.packagesCreated,
-                        state.packagesUpdated,
-                    ),
+                    message = state.emailsScanned?.let {
+                        resources.getString(R.string.app_scan_result_summary, it, state.packagesCreated, state.packagesUpdated)
+                    } ?: resources.getString(R.string.app_scan_result_summary_no_gmail, state.packagesCreated, state.packagesUpdated),
                     type = com.tomer.ontheway.core.ui.pkg.ToastType.SUCCESS,
                 )
             }
@@ -284,13 +296,7 @@ private fun OnTheWayAppContent(
                             selected = selected,
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                navController.navigate(tab.navigateRoute) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                navController.navigateToTab(tab.navigateRoute, restoreTab = tab.route != PackagesRoute.ROUTE)
                             },
                             icon = {
                                 val tabIcon: @Composable () -> Unit = {

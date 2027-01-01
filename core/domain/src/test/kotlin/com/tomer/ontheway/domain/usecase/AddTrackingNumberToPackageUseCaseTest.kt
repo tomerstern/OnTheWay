@@ -6,9 +6,11 @@ import com.tomer.ontheway.domain.model.NormalizedStatus
 import com.tomer.ontheway.domain.model.Package
 import com.tomer.ontheway.domain.model.ProviderQuotaState
 import com.tomer.ontheway.domain.model.QuotaRenewalPolicy
+import com.tomer.ontheway.domain.model.Suggestion
 import com.tomer.ontheway.domain.model.TrackingNumberRecord
 import com.tomer.ontheway.domain.repository.PackageRepository
 import com.tomer.ontheway.domain.repository.ProviderQuotaRepository
+import com.tomer.ontheway.domain.repository.SuggestionRepository
 import com.tomer.ontheway.domain.resolver.DefaultCarrierResolver
 import com.tomer.ontheway.domain.tracking.RegisteredTracker
 import com.tomer.ontheway.domain.tracking.TrackingProvider
@@ -126,6 +128,73 @@ class AddTrackingNumberToPackageUseCaseTest {
         assertThat(packageRepo.packages.single().trackingNumbers).hasSize(1)
     }
 
+    @Test
+    fun `a failed registration keeps the number on the package`() = runTest {
+        val packageRepo = FakePackageRepository().apply { packages += basePackage(1L, isRegistered = true) }
+        val offline = object : TrackingProvider {
+            override val id = "fake"
+            override suspend fun register(trackingNumbers: List<String>) = throw java.io.IOException("offline")
+            override suspend fun fetchStatus(trackerId: String) = throw UnsupportedOperationException()
+        }
+        val useCase = AddTrackingNumberToPackageUseCase(packageRepo, DefaultCarrierResolver(), fakeRegistry(offline), FakeProviderQuotaRepository(), FixedTimeProvider)
+
+        assertThat(useCase.add(USER_ID, packageRepo.packages.single(), "RS1740283956Y")).isEqualTo(AddTrackingNumberResult.Added)
+        assertThat(packageRepo.packages.single().trackingNumbers).hasSize(2)
+    }
+
+    private val approvedIds = mutableListOf<Long>()
+
+    private fun linkUseCase(packageRepo: PackageRepository, provider: TrackingProvider) = LinkSuggestionToPackageUseCase(
+        AddTrackingNumberToPackageUseCase(packageRepo, DefaultCarrierResolver(), fakeRegistry(provider), FakeProviderQuotaRepository(), FixedTimeProvider),
+        packageRepo,
+        object : SuggestionRepository {
+            override fun observePending(userId: String): Flow<List<Suggestion>> = flowOf(emptyList())
+            override suspend fun getPending(userId: String): List<Suggestion> = emptyList()
+            override suspend fun isRejected(userId: String, value: String) = false
+            override suspend fun existsPendingOrApproved(userId: String, value: String) = false
+            override suspend fun getById(suggestionId: Long): Suggestion? = null
+            override suspend fun create(userId: String, value: String, carrier: Carrier, storeId: String?, sourceEmailMessageId: String, snippet: String, createdAtEpochMillis: Long) = 0L
+            override suspend fun markApproved(suggestionId: Long) { approvedIds += suggestionId }
+            override suspend fun markRejected(suggestionId: Long) = Unit
+            override suspend fun updateStoreId(suggestionId: Long, storeId: String) = Unit
+        },
+    )
+
+    @Test
+    fun `linking an order suggestion adds it to the chosen package, fills its order number and registers nothing`() = runTest {
+        val packageRepo = FakePackageRepository().apply {
+            packages += basePackage(1L, isRegistered = true)
+            packages += basePackage(2L, isRegistered = true).copy(trackingNumbers = emptyList())
+        }
+        val provider = FakeTrackingProvider(emptyMap())
+
+        linkUseCase(packageRepo, provider).link(
+            USER_ID, Suggestion(7L, "ORDER:SMALLSHOP.EXAMPLE:21874", Carrier.STORE_ORDER, null, "msg-2", "Small Shop\nOrder", NOW), packageRepo.packages[1],
+        )
+
+        assertThat(packageRepo.packages).hasSize(2)
+        assertThat(packageRepo.packages[0].trackingNumbers).hasSize(1)
+        assertThat(packageRepo.packages[1].trackingNumbers.single().carrier).isEqualTo(Carrier.STORE_ORDER)
+        assertThat(packageRepo.packages[1].orderNumber).isEqualTo("21874")
+        assertThat(packageRepo.packages[1].storeId).isEqualTo("aliexpress")
+        assertThat(provider.registerCalls).isEmpty()
+        assertThat(approvedIds).containsExactly(7L)
+    }
+
+    @Test
+    fun `linking keeps the carrier known from the sender and the package's own order number`() = runTest {
+        val packageRepo = FakePackageRepository().apply { packages += basePackage(1L, isRegistered = true).copy(orderNumber = "555") }
+        val provider = FakeTrackingProvider(emptyMap())
+
+        linkUseCase(packageRepo, provider).link(USER_ID, Suggestion(8L, "104739285162", Carrier.FEDEX, "bar_ltd", "msg-3", "", NOW), packageRepo.packages.single())
+
+        val pkg = packageRepo.packages.single()
+        assertThat(pkg.trackingNumbers.last().carrier).isEqualTo(Carrier.BAR_LTD)
+        assertThat(pkg.orderNumber).isEqualTo("555")
+        assertThat(provider.registerCalls).isEmpty()
+        assertThat(approvedIds).containsExactly(8L)
+    }
+
     private fun basePackage(id: Long, isRegistered: Boolean, status: NormalizedStatus = NormalizedStatus.IN_TRANSIT) = Package(
         id = id,
         userId = USER_ID,
@@ -167,6 +236,7 @@ class AddTrackingNumberToPackageUseCaseTest {
         private val priority: List<String> = providers.keys.toList(),
     ) : TrackingProviderRegistry {
         override fun priorityOrder(): List<String> = priority
+        override fun isAvailable(providerId: String?): Boolean = priority.isNotEmpty()
         override fun provider(providerId: String?): TrackingProvider = providers[providerId] ?: providers.values.first()
     }
 
@@ -247,7 +317,9 @@ class AddTrackingNumberToPackageUseCaseTest {
             orderNumber: String?,
             productImageLocalPath: String?,
             externalTrackingUrl: String?,
-        ) = Unit
+        ) {
+            packages.replaceAll { if (it.id == packageId) it.copy(storeId = storeId ?: it.storeId, orderNumber = orderNumber ?: it.orderNumber) else it }
+        }
 
         override suspend fun clearProductImage(packageId: Long) = Unit
         override suspend fun updateProductNameManually(packageId: Long, productName: String) = Unit

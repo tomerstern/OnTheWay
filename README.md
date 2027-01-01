@@ -4,14 +4,29 @@ A native Android app (Kotlin, Jetpack Compose) that finds shipments and store or
 tracks them in one place, using Ship24 or 17TRACK. Everything stays on your phone: there is no server.
 Hebrew (right-to-left) and English UI.
 
-You build it yourself with your own Google Cloud project and tracking API key. The setup guide below is
-in Hebrew, and the full specification is in [SPEC.md](SPEC.md) (English).
+**[Download the APK](https://github.com/tomerstern/OnTheWay/releases/latest)** (Android 8.0 or later). It works
+from text messages and manual adding, with an optional tracking API key. Connecting Gmail in the downloaded
+app works only for Google accounts the author has approved; for your own mailbox, build the app with your own
+Google Cloud project. The setup guide below is in Hebrew, and the full specification is in
+[SPEC.md](SPEC.md) (English).
 
 ---
 
 אפליקציית אנדרואיד אישית שסורקת תיבת Gmail, מזהה מספרי מעקב למשלוחים, ועוקבת אחריהם דרך
 Ship24 או 17TRACK. כל הנתונים נשמרים מקומית במכשיר (Room) - אין שרת, ואין שיתוף נתונים בין
 משתמשים. למפרט המלא ראו `SPEC.md`.
+
+## הורדה והתקנה בלי לבנות
+
+1. בטלפון, היכנסו ל[עמוד ההורדה](https://github.com/tomerstern/OnTheWay/releases/latest) והורידו את קובץ ה-APK
+   (אנדרואיד 8.0 ומעלה).
+2. פתחו את הקובץ, ואשרו לדפדפן להתקין אפליקציות אם הטלפון מבקש.
+3. בפתיחה הראשונה בחרו "המשך בלי Gmail". חיבור Gmail בקובץ הזה עובד רק לחשבונות Google שמפתח האפליקציה
+   אישר. כדי לחבר תיבה אחרת צריך לבנות את האפליקציה לפי המדריך בהמשך.
+4. אם הטלפון חוסם את ההרשאה לקריאת הודעות SMS: הגדרות הטלפון → אפליקציות → OnTheWay → תפריט שלוש הנקודות →
+   "אישור הגדרות מוגבלות", ואז להפעיל שוב.
+
+## בנייה עצמית
 
 מדריך זה מסביר איך לבנות את הפרויקט, להגדיר גישה ל-Gmail דרך Google Cloud, להתקין על הטלפון
 (כולל ניפוי שגיאות אלחוטי), ואיך להזין מפתח API לספק המעקב.
@@ -135,7 +150,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 בפתיחה הראשונה של האפליקציה יופיע אשף הכנסה (onboarding) שמבקש:
 
-1. התחברות עם חשבון Google - ודאו שזו אותה כתובת שהוספתם כ-test user בשלב 1.
+1. התחברות עם חשבון Google (אפשר גם לבחור "המשך בלי Gmail" ולחבר אותו אחר כך בהגדרות) - ודאו שזו אותה כתובת שהוספתם כ-test user בשלב 1.
 2. אישור גישה ל-Gmail (קריאה בלבד - `gmail.readonly`).
 3. הזנת מפתח API לספק מעקב (ניתן גם לדלג ולהזין מאוחר יותר במסך ההגדרות).
 

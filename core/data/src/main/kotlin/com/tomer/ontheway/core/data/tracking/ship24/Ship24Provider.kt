@@ -119,5 +119,8 @@ class Ship24Provider @Inject constructor(
 
     companion object {
         const val PROVIDER_ID = "ship24"
+
+        /** The sign-up form; the key itself appears after choosing a plan. */
+        const val API_KEY_PAGE_URL = "https://dashboard.ship24.com/signup"
     }
 }

@@ -1,5 +1,6 @@
 package com.tomer.ontheway.domain.usecase
 
+import com.tomer.ontheway.domain.model.Carrier
 import com.tomer.ontheway.domain.model.KnownStores
 import com.tomer.ontheway.domain.model.StoreOrderReference
 import com.tomer.ontheway.domain.model.Suggestion
@@ -28,16 +29,18 @@ class ApproveSuggestionUseCase(
                 sourceEmailMessageId = suggestion.sourceEmailMessageId,
                 createdAtEpochMillis = timeProvider.nowEpochMillis(),
                 initialTrackingNumber = suggestion.trackingNumberValue,
-                // Re-derived from storeId, not trusted from the suggestion's own (possibly stale)
-                // carrier field - a suggestion created before its courier was added to KnownStores
-                // (see PruneStaleSuggestionsUseCase) only ever gets storeId backfilled, never
-                // carrier, so this is the one place that re-resolves the real carrier at the point
-                // it actually matters: a package's tracking number carrier gates provider quota
-                // conservation in RefreshTrackingUseCase.
-                initialCarrier = suggestion.carrier.takeIf { it.isOrderReference }
-                    ?: KnownStores.findById(suggestion.storeId)?.carrier ?: suggestion.carrier,
+                initialCarrier = suggestion.resolvedCarrier(),
             )
         }
         suggestionRepository.markApproved(suggestion.id)
     }
 }
+
+/**
+ * Re-derived from storeId, not trusted from the suggestion's own (possibly stale) carrier field - a
+ * suggestion created before its courier was added to KnownStores (see PruneStaleSuggestionsUseCase)
+ * only ever gets storeId backfilled, never carrier. It matters once the number is on a package: the
+ * carrier gates provider quota conservation in RefreshTrackingUseCase.
+ */
+internal fun Suggestion.resolvedCarrier(): Carrier =
+    carrier.takeIf { it.isOrderReference } ?: KnownStores.findById(storeId)?.carrier ?: carrier

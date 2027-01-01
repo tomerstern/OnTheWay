@@ -81,7 +81,7 @@ class RefreshTrackingUseCase(
             // is never registered at all - it would never resolve to anything real and would
             // just waste provider quota.
             //
-            // Three reasons registration is deliberately *deferred* rather than attempted (and in
+            // Four reasons registration is deliberately *deferred* rather than attempted (and in
             // all of them markRegisteredForTracking is NOT called, so the package is re-checked on
             // the next refresh pass instead of being stuck unregistered forever):
             //  - the package is still only an order, with no real tracking number to register - marking
@@ -89,6 +89,8 @@ class RefreshTrackingUseCase(
             //  - the package's carrier is one Israel Post/AliExpress send their own status emails
             //    for, and such an email has arrived recently enough (zero-cost coverage, SPEC.md
             //    section 7) - re-checked every pass since that coverage can lapse;
+            //  - the user has no API key for any provider, so status comes from emails and texts only -
+            //    re-checked every pass since a key may be added later;
             //  - every provider in priority order has its locally-tracked registration quota
             //    already at its configured limit - re-checked every pass since a MONTHLY quota
             //    rolls over or the user may raise a limit.
@@ -123,6 +125,8 @@ class RefreshTrackingUseCase(
             for (trackingNumber in trackingNumbers) {
                 val trackerId = trackingNumber.trackerId ?: freshTrackerIds[trackingNumber.value] ?: continue
                 val providerId = trackingNumber.providerId ?: freshProviderId
+                // Its key was removed - calling anyway would fail and stop every other package's refresh.
+                if (!trackingProviderRegistry.isAvailable(providerId)) continue
                 val result = trackingProviderRegistry.provider(providerId).fetchStatus(trackerId)
                 trackingEventRepository.appendEvents(trackingNumber.id, userId, result.events)
 
@@ -169,8 +173,11 @@ class RefreshTrackingUseCase(
     private suspend fun isCoveredByEmailUpdates(pkg: Package, trackingNumbers: List<TrackingNumberRecord>, now: Long, thresholdDays: Int): Boolean {
         val coverableIds = trackingNumbers.filter { it.carrier in EMAIL_COVERABLE_CARRIERS }.map { it.id }
         if (coverableIds.isEmpty()) return false
-        val latestEmailEvent = trackingEventRepository.latestEventTimestamp(coverableIds, EventSource.EMAIL)
-        val baseline = latestEmailEvent ?: pkg.createdAtEpochMillis
+        // The carrier's text messages cover a package just as its emails do.
+        val latestFreeUpdate = listOf(EventSource.EMAIL, EventSource.SMS)
+            .mapNotNull { trackingEventRepository.latestEventTimestamp(coverableIds, it) }
+            .maxOrNull()
+        val baseline = latestFreeUpdate ?: pkg.createdAtEpochMillis
         return now - baseline <= thresholdDays * DAY_MILLIS
     }
 
@@ -188,8 +195,10 @@ class RefreshTrackingUseCase(
          * the provider genuinely can track), a tracking number with one of these carriers is never
          * registered at all - its status only ever comes from the carrier's own status emails via
          * [ScanMailboxUseCase.recordEmailDerivedStatus] / [ScanMailboxUseCase.recordEmailDerivedEvent].
+         * [Carrier.CHEETAH], [Carrier.HFD] and [Carrier.PARCEL_HOME] are here to save quota, not because providers were found
+         * not to know them: their own texts already cover the trip up to the pickup shelf.
          */
-        val PROVIDER_UNSUPPORTED_CARRIERS = setOf(Carrier.BAR_LTD, Carrier.AMAZON_ORDER, Carrier.STORE_ORDER)
+        val PROVIDER_UNSUPPORTED_CARRIERS = setOf(Carrier.BAR_LTD, Carrier.CHEETAH, Carrier.HFD, Carrier.PARCEL_HOME, Carrier.AMAZON_ORDER, Carrier.STORE_ORDER)
     }
 }
 
@@ -198,6 +207,8 @@ data class PackageStatusChange(
     val productName: String?,
     val storeId: String?,
     val newStatus: NormalizedStatus,
+    /** Where the package is waiting, when a text message named the place. */
+    val pickupPlace: String? = null,
 )
 
 data class RefreshResult(val statusChanges: List<PackageStatusChange>)

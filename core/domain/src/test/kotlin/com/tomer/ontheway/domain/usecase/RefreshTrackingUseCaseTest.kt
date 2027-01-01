@@ -323,6 +323,23 @@ class RefreshTrackingUseCaseTest {
     }
 
     @Test
+    fun `a recent text message covers a package whose last email is old`() = runTest {
+        val packageRepo = FakePackageRepository().apply {
+            packages += basePackage(1L, "RU0174820356Z", NormalizedStatus.INFO_RECEIVED, isRegistered = false, carrier = Carrier.ISRAEL_POST)
+        }
+        val provider = FakeTrackingProvider(trackerIdByNumber = emptyMap(), statusByTrackerId = emptyMap())
+        val trackingEventRepo = FakeTrackingEventRepository(
+            emailEventsByTrackingNumberId = mapOf(1L to NOW - 20 * DAY_MILLIS),
+            smsEventsByTrackingNumberId = mapOf(1L to NOW - 1 * DAY_MILLIS),
+        )
+
+        RefreshTrackingUseCase(fakeRegistry(provider), packageRepo, trackingEventRepo, FakeProviderQuotaRepository(), FixedTimeProvider)
+            .refresh(USER_ID, emailCoverageThresholdDays = 5)
+
+        assertThat(provider.registerCalls).isEmpty()
+    }
+
+    @Test
     fun `an Israel Post package whose email coverage has lapsed beyond the threshold falls back to provider registration`() = runTest {
         val packageRepo = FakePackageRepository().apply {
             packages += basePackage(1L, "RU0174820356Z", NormalizedStatus.INFO_RECEIVED, isRegistered = false, carrier = Carrier.ISRAEL_POST)
@@ -357,6 +374,37 @@ class RefreshTrackingUseCaseTest {
 
         assertThat(provider.registerCalls).isEmpty()
         assertThat(packageRepo.packages.single().isRegisteredForTracking).isFalse()
+    }
+
+    @Test
+    fun `without any API key nothing is sent to a provider, the status still follows emails, and the package stays eligible for a key added later`() = runTest {
+        val packageRepo = FakePackageRepository().apply {
+            packages += basePackage(1L, "1Z999AA10123456784", NormalizedStatus.INFO_RECEIVED, isRegistered = false)
+        }
+        val provider = FakeTrackingProvider(trackerIdByNumber = mapOf("1Z999AA10123456784" to "tracker-1"), statusByTrackerId = emptyMap())
+        val events = FakeTrackingEventRepository(
+            preseededEvents = mapOf(1L to TrackingEventData(NOW, null, "Ready for pickup", NormalizedStatus.READY_FOR_PICKUP)),
+        )
+        val noKeys = FakeTrackingProviderRegistry(mapOf("fake" to provider), priority = emptyList())
+
+        RefreshTrackingUseCase(noKeys, packageRepo, events, FakeProviderQuotaRepository(), FixedTimeProvider).refresh(USER_ID)
+
+        assertThat(provider.registerCalls).isEmpty()
+        assertThat(packageRepo.packages.single().isRegisteredForTracking).isFalse()
+        assertThat(packageRepo.packages.single().normalizedStatus).isEqualTo(NormalizedStatus.READY_FOR_PICKUP)
+    }
+
+    @Test
+    fun `a package registered before its provider's key was removed is not polled`() = runTest {
+        val packageRepo = FakePackageRepository().apply {
+            packages += basePackage(1L, "1Z999AA10123456784", NormalizedStatus.IN_TRANSIT, isRegistered = true, trackerId = "tracker-1")
+        }
+        val provider = FakeTrackingProvider(trackerIdByNumber = emptyMap(), statusByTrackerId = emptyMap())
+        val noKeys = FakeTrackingProviderRegistry(mapOf("fake" to provider), priority = emptyList())
+
+        RefreshTrackingUseCase(noKeys, packageRepo, FakeTrackingEventRepository(), FakeProviderQuotaRepository(), FixedTimeProvider).refresh(USER_ID)
+
+        assertThat(provider.fetchStatusCalls).isEmpty()
     }
 
     private fun basePackage(
@@ -433,11 +481,13 @@ class RefreshTrackingUseCaseTest {
         private val priority: List<String> = providers.keys.toList(),
     ) : TrackingProviderRegistry {
         override fun priorityOrder(): List<String> = priority
+        override fun isAvailable(providerId: String?): Boolean = priority.isNotEmpty()
         override fun provider(providerId: String?): TrackingProvider = providers[providerId] ?: providers.values.first()
     }
 
     private class FakeTrackingEventRepository(
         private val emailEventsByTrackingNumberId: Map<Long, Long> = emptyMap(),
+        private val smsEventsByTrackingNumberId: Map<Long, Long> = emptyMap(),
         private val preseededEvents: Map<Long, TrackingEventData> = emptyMap(),
     ) : TrackingEventRepository {
         val appendedEvents = mutableListOf<Pair<Long, TrackingEventData>>()
@@ -448,7 +498,11 @@ class RefreshTrackingUseCaseTest {
         }
 
         override suspend fun latestEventTimestamp(trackingNumberIds: List<Long>, source: EventSource): Long? =
-            if (source != EventSource.EMAIL) null else trackingNumberIds.mapNotNull { emailEventsByTrackingNumberId[it] }.maxOrNull()
+            when (source) {
+                EventSource.EMAIL -> trackingNumberIds.mapNotNull { emailEventsByTrackingNumberId[it] }.maxOrNull()
+                EventSource.SMS -> trackingNumberIds.mapNotNull { smsEventsByTrackingNumberId[it] }.maxOrNull()
+                EventSource.PROVIDER -> null
+            }
 
         override suspend fun latestEvent(trackingNumberIds: List<Long>): TrackingEventData? {
             val fromPreseeded = trackingNumberIds.mapNotNull { preseededEvents[it] }

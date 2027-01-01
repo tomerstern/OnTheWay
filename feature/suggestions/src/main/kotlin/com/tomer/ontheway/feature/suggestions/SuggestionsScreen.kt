@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,8 +24,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -47,14 +51,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.tomer.ontheway.core.ui.OnTheWayPullToRefreshBox
+import com.tomer.ontheway.core.ui.pkg.PackageCard
 import com.tomer.ontheway.core.ui.pkg.suggestionSourceDisplayName
 import com.tomer.ontheway.core.ui.relativeTimeText
+import com.tomer.ontheway.core.ui.theme.BottomSheetShape
 import com.tomer.ontheway.core.ui.theme.BrandAccent
 import com.tomer.ontheway.core.ui.theme.BrandSky
 import com.tomer.ontheway.core.ui.theme.LocalAppDarkTheme
 import com.tomer.ontheway.core.ui.theme.PillShape
 import com.tomer.ontheway.domain.model.Carrier
 import com.tomer.ontheway.domain.model.KnownStores
+import com.tomer.ontheway.domain.model.Package
 import com.tomer.ontheway.domain.model.StoreCategory
 import com.tomer.ontheway.domain.model.StoreOrderReference
 import com.tomer.ontheway.domain.model.Suggestion
@@ -76,9 +83,11 @@ fun SuggestionsScreen(
     viewModel: SuggestionsViewModel = hiltViewModel(),
 ) {
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val activePackages by viewModel.activePackages.collectAsStateWithLifecycle()
     val highlightId = viewModel.highlightId
     val listState = rememberLazyListState()
     var showApproveAllConfirm by rememberSaveable { mutableStateOf(false) }
+    var linkingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(highlightId, suggestions) {
         if (highlightId == null) return@LaunchedEffect
@@ -135,12 +144,25 @@ fun SuggestionsScreen(
                                 highlighted = suggestion.id == highlightId,
                                 onApprove = { viewModel.approve(suggestion) },
                                 onReject = { viewModel.reject(suggestion) },
+                                onLink = { linkingId = suggestion.id }.takeIf { activePackages.isNotEmpty() },
                             )
                         }
                     }
                 }
             }
         }
+    }
+
+    suggestions.firstOrNull { it.id == linkingId }?.let { suggestion ->
+        PackagePickerSheet(
+            suggestion = suggestion,
+            packages = activePackages,
+            onPick = { pkg ->
+                linkingId = null
+                viewModel.link(suggestion, pkg)
+            },
+            onDismiss = { linkingId = null },
+        )
     }
 
     if (showApproveAllConfirm) {
@@ -166,6 +188,31 @@ fun SuggestionsScreen(
         )
     }
 }
+
+/** The active packages, as the same cards as on the Packages screen. Tapping one links the suggestion to it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PackagePickerSheet(suggestion: Suggestion, packages: List<Package>, onPick: (Package) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, shape = BottomSheetShape) {
+        LazyColumn(
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Text(text = stringResource(R.string.suggestions_link_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(R.string.suggestions_link_message, suggestion.displayNumber()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            items(packages, key = { it.id }) { pkg -> PackageCard(pkg = pkg, onClick = { onPick(pkg) }) }
+        }
+    }
+}
+
+private fun Suggestion.displayNumber(): String = StoreOrderReference.orderNumberOf(trackingNumberValue) ?: trackingNumberValue
 
 @Composable
 private fun SuggestionsBanner(count: Int, onApproveAllClick: () -> Unit) {
@@ -201,6 +248,8 @@ private fun SuggestionCard(
     highlighted: Boolean,
     onApprove: () -> Unit,
     onReject: () -> Unit,
+    /** Null when there is no active package to link to. */
+    onLink: (() -> Unit)?,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -226,7 +275,7 @@ private fun SuggestionCard(
                     }
                 }
                 com.tomer.ontheway.core.ui.pkg.TrackingNumberLabel(
-                    trackingNumber = StoreOrderReference.orderNumberOf(suggestion.trackingNumberValue) ?: suggestion.trackingNumberValue,
+                    trackingNumber = suggestion.displayNumber(),
                 )
             }
 
@@ -242,12 +291,18 @@ private fun SuggestionCard(
 
             SuggestionMetadataBox(suggestion = suggestion, modifier = Modifier.padding(top = 10.dp))
 
-            Row(
+            // Wraps when the three buttons don't fit, e.g. in English or with large text.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
                 OutlinedButton(onClick = onReject, shape = PillShape) {
                     Text(text = stringResource(R.string.suggestions_reject))
+                }
+                if (onLink != null) {
+                    OutlinedButton(onClick = onLink, shape = PillShape) {
+                        Text(text = stringResource(R.string.suggestions_link))
+                    }
                 }
                 Button(onClick = onApprove, shape = PillShape) {
                     Text(text = stringResource(R.string.suggestions_approve))

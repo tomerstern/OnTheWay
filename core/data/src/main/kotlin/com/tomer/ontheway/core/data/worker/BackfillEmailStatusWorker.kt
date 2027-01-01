@@ -36,8 +36,10 @@ class BackfillEmailStatusWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val userId = userPreferences.signedInEmail.first()
-            ?: return Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Not signed in"))
+        val userId = userPreferences.userId.first()
+        if (userId == null || userPreferences.signedInEmail.first() == null) {
+            return Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Not signed in"))
+        }
 
         return when (val outcome = authorizationManager.requestAccess()) {
             is GmailAuthorizationOutcome.Granted -> runBackfill(userId)

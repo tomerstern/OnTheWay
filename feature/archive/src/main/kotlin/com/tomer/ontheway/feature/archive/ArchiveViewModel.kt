@@ -20,8 +20,8 @@ class ArchiveViewModel @Inject constructor(
     userPreferences: UserPreferences,
 ) : ViewModel() {
 
-    val archivedPackages: StateFlow<List<Package>> = userPreferences.signedInEmail
-        .flatMapLatest { email -> if (email != null) packageRepository.observeArchived(email) else flowOf(emptyList()) }
+    val archivedPackages: StateFlow<List<Package>> = userPreferences.userId
+        .flatMapLatest { userId -> if (userId != null) packageRepository.observeArchived(userId) else flowOf(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun restore(packageId: Long) {

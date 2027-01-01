@@ -8,8 +8,16 @@ package com.tomer.ontheway.domain.tracking
  * live (SPEC.md section 7).
  */
 interface TrackingProviderRegistry {
-    /** Provider ids in the order a *new* registration should prefer them - e.g. Ship24 first, 17TRACK as fallback once Ship24's quota is exhausted. Not user-configurable; it's a fact about which plan is cheaper/preferred, not a setting. */
+    /**
+     * Ids of the providers the user has an API key for, in the order a *new* registration should
+     * prefer them - Ship24 first, 17TRACK as fallback once Ship24's quota is exhausted. The order is
+     * not user-configurable; it's a fact about which plan is cheaper. Empty when there is no key at
+     * all: the app then runs on emails and text messages alone.
+     */
     fun priorityOrder(): List<String>
+
+    /** Whether the provider [provider] returns for [providerId] has an API key, so it can be called at all. */
+    fun isAvailable(providerId: String?): Boolean
 
     /** The provider instance for [providerId] - falls back to the default provider for an unrecognized or null id (e.g. a tracking number registered before this id was ever persisted). */
     fun provider(providerId: String?): TrackingProvider

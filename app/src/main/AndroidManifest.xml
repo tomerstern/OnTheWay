@@ -4,7 +4,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional: only asked for when SMS scanning is turned on in Settings. -->
+    <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application
         android:name=".OnTheWayApplication"
@@ -31,6 +35,17 @@
         <receiver
             android:name="com.tomer.ontheway.core.data.notification.SuggestionActionFromNotificationReceiver"
             android:exported="false" />
+
+        <!-- Lets the app the user shares to read the product picture. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
 
         <!-- WorkManager is configured manually via Configuration.Provider (OnTheWayApplication)
              so it can use HiltWorkerFactory - the default auto-initializer must be disabled. -->

@@ -6,8 +6,15 @@
     <string name="onboarding_signed_in_as">Signed in as %1$s</string>
     <string name="onboarding_request_notifications">Allow notifications</string>
     <string name="onboarding_request_battery">Disable battery optimization (recommended for on-time scanning)</string>
-    <string name="onboarding_api_key_title">Tracking provider API key (Ship24)</string>
-    <string name="onboarding_api_key_label">API key</string>
+    <string name="onboarding_api_key_title">No tracking key is needed. If you have a Ship24 API key, you can enter it here for continuous tracking.</string>
+    <string name="onboarding_api_key_label">API key (optional)</string>
+    <string name="onboarding_api_key_get">Tap here to get a free API key</string>
     <string name="onboarding_api_key_save">Save and continue</string>
-    <string name="onboarding_api_key_skip">Skip for now (add it later in Settings)</string>
+    <string name="onboarding_api_key_skip">Continue without a key (you can add one in Settings)</string>
+    <string name="onboarding_gmail_explanation">Connecting Gmail finds packages in your emails. You can also go on without it and connect it later in Settings.</string>
+    <string name="onboarding_skip_gmail">Continue without Gmail</string>
+    <string name="onboarding_with_gmail">The app updates from your emails, and from text messages if you turn them on in Settings.</string>
+    <string name="onboarding_without_gmail">Without Gmail, you can add packages by hand and get updates from text messages. Messages are read only on this phone.</string>
+    <string name="onboarding_enable_sms">Turn on SMS scanning</string>
+    <string name="onboarding_sms_enabled">SMS scanning is on</string>
 </resources>

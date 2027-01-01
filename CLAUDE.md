@@ -203,6 +203,10 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
   revoked) every time a scan needs one. Don't add `requestOfflineAccess()` until there's an actual
   backend to exchange that code safely.
 
+- Gmail is optional. `UserPreferences.userId` finds the user's data and never changes once set;
+  `signedInEmail` only says whether there is a mailbox to read. Never use one in place of the other.
+  Connecting another mailbox clears the scan position, which is stored per `userId`.
+
 ## Tracking provider / quota conservation (Phase 4)
 
 - The account is on Ship24's **per-shipment** plan, not per-call - this is a real billing-model
@@ -272,6 +276,10 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
   list without a second `register()` call - Ship24 models a carrier handoff as multiple physical
   tracking numbers under the *same* Tracker, not a second Tracker, so there's nothing new to
   register.
+
+- An API key is optional. `TrackingProviderRegistry.priorityOrder()` lists only providers that have a
+  key, so without one nothing is registered or marked registered, and status comes from emails and
+  texts alone. Check `isAvailable` before any `fetchStatus`: one failed call stops the whole refresh.
 
 ## UI/device-testing fixes (post-Phase 6 bug pass)
 
@@ -859,6 +867,12 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
 - If KSP fails with "Number of loaded files in snapshots differs", its incremental cache is stale,
   not the code: run `gradlew clean` and build again.
 
+## Opening tabs (stuck on Suggestions after a notification)
+
+- Tabs are opened only through `navigateToTab` in `OnTheWayApp.kt`, notifications included. A plain
+  `navigate()` to a tab stacks it above Packages, and with `restoreState = true` on Packages every tap
+  on that tab brought Suggestions straight back. Never pass `restoreTab = true` for Packages.
+
 ## Store orders without a tracking number (SPEC.md section 5.2.2)
 
 - `StoreOrderEmailDetector` + `StoreOrderPackageSync` handle every store except Amazon (which has
@@ -877,3 +891,41 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
   card and the notification read both from there (no schema change was needed).
 - `BackfillStoreOrdersUseCase` runs once per install from `ScanMailboxWorker`
   (`UserPreferences.storeOrdersBackfilled`) and again from Settings' email-history refresh.
+
+## SMS scanning and pickup points (SPEC.md section 4.1)
+
+- `ShipmentSmsParser` / `ScanSmsUseCase` (`:core:domain`, `sms/` and `usecase/`), `InboxSmsSource`
+  (`:core:data`). Called from `ScanMailboxWorker` after the mailbox scan; the watermark is
+  `UserPreferences.smsScannedUntilEpochMillis`. The first run never notifies about status changes.
+- `CheetahSmsParser` holds Cheetah's wordings. A package it opens gets `Carrier.CHEETAH`, which is in
+  `PROVIDER_UNSUPPORTED_CARRIERS` to save quota. Its emails (`CheetahDelivery@chita-il.com`) are not read: don't
+  add that domain to `KnownStores` without stopping "(חבילה 104000001)", Cheetah's internal number, from becoming
+  a tracking number. `PickupPoint.courier` decides whether Israel Post's page may be loaded.
+  Cheetah has no public source for opening hours (checked January 2027): chitadelivery.co.il/branches says they
+  are in the message, and tracking at chitadelivery-cx.com needs a phone code.
+- `HfdSmsParser` holds HFD's wordings (signed "Epost", sent from 052-999-7777), with `Carrier.HFD` treated like
+  `CHEETAH`. Packages go by HFD's own 8-digit number, the only one in all its messages. The survey after collecting
+  has no number, so it is matched by its link (`PickupPointRepository.trackingNumberByLink`). Opening hours can't be
+  read: the link's page asks for a phone number and checks for robots. Its emails (`noreply@mail.hfd.co.il`) hold
+  the same texts and are not read for pickup details.
+- `ParcelHomeSmsParser` holds Parcel Home's wording (`Carrier.PARCEL_HOME`, also treated like `CHEETAH`). Its opening
+  hours come with the message (`Pickup.hours`), so `pickup_points.openingHours` can be set with no
+  `detailsFetchedAtEpochMillis`. No message follows the pickup, so the user archives the package.
+- The app never opens a link found in a message by itself. Israel Post's "I collected it" link
+  (`PickupPoint.confirmUrl`, trusted hosts only) opens solely from the user's tap plus a confirmation
+  (the other couriers' open straight from the tap, user-requested);
+  never open it while testing, it reports a real parcel as collected.
+- israelpost.co.il answers plain HTTP clients with a 403 block page. `IsraelPostPageLoader` therefore uses
+  a real, undisguised `WebView`, only while the user has that package open, at most every 12 hours. Don't
+  replace it with OkHttp plus a fake browser User-Agent, and don't call it from a background worker.
+- The page writes hours right to left ("18:00-08:00"); `IsraelPostPageParser` takes the earlier time as
+  the opening time. `OpeningHours` days are Sunday = 1 to Saturday = 7.
+- `pickup_points` (schema v11, `confirmUrl` v12, `courier` v13) is keyed by tracking number. The card shows only while the package's
+  status is READY_FOR_PICKUP.
+- "Open now"/"closed" is computed from the weekly hours and the current time in Israel (`currentIsraelTime`),
+  never stored.
+- Sharing sends `PickupShareImage`, drawn off screen by `RenderToBitmap`, with `shareCaption` under it;
+  `pickupMessage` (the full text) is only the fallback. Texts are for WhatsApp: `*` means bold, and a link
+  can't be hidden behind a word. Don't make a link bold, the closing `*` could end up inside it. Files go
+  through `FileProvider` (`cache/shared` only).
+- A provider event's source label comes from its tracking number's `providerId`, which never changes.

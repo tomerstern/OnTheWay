@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_account_header">חשבון Gmail מחובר</string>
-    <string name="settings_not_signed_in">לא מחובר</string>
-    <string name="settings_sign_out">התנתק</string>
+    <string name="settings_account_header">חשבון Gmail</string>
+    <string name="settings_not_signed_in">לא מחובר. חיבור Gmail מאפשר למצוא חבילות גם במיילים.</string>
+    <string name="settings_connect_gmail">חבר את Gmail</string>
+    <string name="settings_connect_gmail_failed">החיבור ל-Gmail לא הושלם. אפשר לנסות שוב.</string>
+    <string name="settings_sign_out">נתק את Gmail</string>
     <string name="settings_tracking_provider_header">ספק מעקב</string>
     <string name="settings_api_key_label">מפתח API</string>
     <string name="settings_api_key_set">מפתח API מוגדר - הזן מפתח חדש להחלפה</string>
     <string name="settings_api_key_save">שמור מפתח</string>
+    <string name="settings_api_key_get">לחץ כאן לקבלת מפתח API חינמי</string>
     <string name="settings_refresh_interval_header">תדירות רענון</string>
     <string name="settings_refresh_interval_minutes">%1$d דק\'</string>
     <string name="settings_last_sync">סנכרון אחרון: %1$s</string>
     <string name="settings_last_sync_never">מעולם לא</string>
     <string name="settings_scan_now">סרוק עכשיו</string>
     <string name="settings_email_history_header">היסטוריית מעקב מהמיילים</string>
-    <string name="settings_email_history_description">מחפש בכל תיבת המייל (ללא הגבלת תאריך) אחר עדכוני סטטוס עבור כל חבילה, כולל חבילות שנסרקו לפני שהתכונה הזו נוספה</string>
+    <string name="settings_email_history_description">מחפש במיילים מהשנה האחרונה עדכוני סטטוס עבור כל חבילה, כולל חבילות שנסרקו לפני שהתכונה הזו נוספה</string>
     <string name="settings_email_history_refresh">רענן היסטוריה מהמיילים</string>
     <string name="settings_email_history_running">מרענן היסטוריה…</string>
     <string name="settings_notifications_header">התראות</string>
@@ -40,10 +43,15 @@
     <string name="settings_quota_used_label">נוצלו</string>
     <string name="settings_quota_limit_label">מכסה (ריק = ללא הגבלה)</string>
     <string name="settings_quota_limit_save">שמור</string>
-    <string name="settings_email_coverage_threshold_header">דואר ישראל / AliExpress: חזור לספק אחרי</string>
+    <string name="settings_email_coverage_threshold_header">כמה ימים לחכות למייל או SMS לפני שימוש במכסה</string>
+    <string name="settings_email_coverage_threshold_note">לחבילות של דואר ישראל ו-AliExpress</string>
     <string name="settings_email_coverage_threshold_days">%1$d ימים</string>
     <string name="settings_auto_archive_header">העברה אוטומטית לארכיון לאחר מסירה</string>
     <string name="settings_auto_archive_never">לעולם לא</string>
     <string name="settings_auto_archive_immediately">מיד</string>
     <string name="settings_auto_archive_days">אחרי %1$d ימים</string>
+    <string name="settings_sms_header">סריקת הודעות SMS</string>
+    <string name="settings_sms_description">מוסיף עדכונים מהודעות על משלוחים, כולל המקום שבו החבילה מחכה. ההודעות נקראות רק בטלפון הזה ולא נשלחות לשום מקום.</string>
+    <string name="settings_sms_permission_missing">אין לאפליקציה הרשאה לקרוא הודעות SMS.</string>
+    <string name="settings_sms_open_settings">פתח את הגדרות האפליקציה</string>
 </resources>

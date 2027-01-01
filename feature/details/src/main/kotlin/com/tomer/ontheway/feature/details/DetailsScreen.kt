@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Satellite
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -84,8 +85,11 @@ import com.tomer.ontheway.core.ui.theme.BrandAccent
 import com.tomer.ontheway.core.ui.theme.InterFontFamily
 import com.tomer.ontheway.core.ui.theme.LocalAppDarkTheme
 import com.tomer.ontheway.core.ui.theme.PillShape
+import com.tomer.ontheway.core.data.tracking.seventeentrack.SeventeenTrackProvider
+import com.tomer.ontheway.core.data.tracking.ship24.Ship24Provider
 import com.tomer.ontheway.domain.model.KnownStores
 import com.tomer.ontheway.domain.model.EventSource
+import com.tomer.ontheway.domain.model.Package
 import com.tomer.ontheway.domain.model.TrackingEvent
 import com.tomer.ontheway.domain.model.TrackingNumberRecord
 import com.tomer.ontheway.domain.usecase.AddTrackingNumberResult
@@ -267,6 +271,9 @@ fun DetailsScreen(
                         }
                     }
                 }
+                uiState.pickupPoint?.let { point ->
+                    PickupPointCard(pkg = pkg, point = point, load = uiState.pickupDetailsLoad, modifier = Modifier.padding(bottom = 16.dp))
+                }
                 // An order reference is not a real tracking number to display/copy (SPEC.md sections
                 // 5.2.1/5.2.2) - the order number shown above already identifies the shipment, and
                 // externalTrackingUrl below opens the store's own page for it instead.
@@ -316,7 +323,7 @@ fun DetailsScreen(
                         modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
                     )
                     uiState.events.forEachIndexed { index, event ->
-                        TimelineRow(event = event, isActive = index == 0, isLast = index == uiState.events.lastIndex)
+                        TimelineRow(event = event, sourceName = sourceName(event, pkg), isActive = index == 0, isLast = index == uiState.events.lastIndex)
                     }
                 }
                 Row(
@@ -447,8 +454,20 @@ private fun TrackingNumberBox(trackingNumber: TrackingNumberRecord, onCopy: (Str
     }
 }
 
+/** Which service an update came from. A tracking number's provider never changes once it is registered, so it also names the source of its events. */
 @Composable
-private fun TimelineRow(event: TrackingEvent, isActive: Boolean, isLast: Boolean) {
+private fun sourceName(event: TrackingEvent, pkg: Package): String = when (event.source) {
+    EventSource.EMAIL -> stringResource(R.string.details_event_gmail_label)
+    EventSource.SMS -> stringResource(R.string.details_event_sms_label)
+    EventSource.PROVIDER -> when (pkg.trackingNumbers.firstOrNull { it.id == event.trackingNumberId }?.providerId) {
+        Ship24Provider.PROVIDER_ID -> stringResource(R.string.details_event_ship24_label)
+        SeventeenTrackProvider.PROVIDER_ID -> stringResource(R.string.details_event_17track_label)
+        else -> stringResource(R.string.details_event_provider_label)
+    }
+}
+
+@Composable
+private fun TimelineRow(event: TrackingEvent, sourceName: String, isActive: Boolean, isLast: Boolean) {
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(20.dp).fillMaxHeight()) {
             Box(
@@ -483,11 +502,15 @@ private fun TimelineRow(event: TrackingEvent, isActive: Boolean, isLast: Boolean
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
                 Icon(
-                    imageVector = if (event.source == EventSource.EMAIL) Icons.Filled.Email else Icons.Filled.Satellite,
-                    contentDescription = if (event.source == EventSource.EMAIL) {
-                        stringResource(R.string.details_event_source_email)
-                    } else {
-                        stringResource(R.string.details_event_source_provider)
+                    imageVector = when (event.source) {
+                        EventSource.EMAIL -> Icons.Filled.Email
+                        EventSource.SMS -> Icons.Filled.Sms
+                        EventSource.PROVIDER -> Icons.Filled.Satellite
+                    },
+                    contentDescription = when (event.source) {
+                        EventSource.EMAIL -> stringResource(R.string.details_event_source_email)
+                        EventSource.SMS -> stringResource(R.string.details_event_source_sms)
+                        EventSource.PROVIDER -> stringResource(R.string.details_event_source_provider)
                     },
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp),
@@ -496,8 +519,22 @@ private fun TimelineRow(event: TrackingEvent, isActive: Boolean, isLast: Boolean
                     text = dateText + (event.location?.let { " · $it" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp),
+                    // Lets a long location wrap instead of pushing the source label off the row.
+                    modifier = Modifier.weight(1f, fill = false).padding(start = 4.dp),
                 )
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = MaterialTheme.shapes.extraSmall,
+                    modifier = Modifier.padding(start = 6.dp),
+                ) {
+                    Text(
+                        text = sourceName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
             }
             Text(
                 text = event.normalizedStatus.displayLabel(),

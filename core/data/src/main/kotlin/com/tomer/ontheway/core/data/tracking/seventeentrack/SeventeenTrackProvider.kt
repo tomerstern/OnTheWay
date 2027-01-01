@@ -132,5 +132,8 @@ class SeventeenTrackProvider @Inject constructor(
 
     companion object {
         const val PROVIDER_ID = "17track"
+
+        /** The key page; it offers to sign in or register first, then returns to the key. */
+        const val API_KEY_PAGE_URL = "https://admin.17track.net/api/settings"
     }
 }

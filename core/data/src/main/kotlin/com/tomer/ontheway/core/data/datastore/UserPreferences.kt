@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.tomer.ontheway.core.data.notification.NotificationType
 import kotlinx.coroutines.flow.Flow
@@ -46,14 +47,22 @@ class UserPreferences @Inject constructor(
         prefs[THEME_MODE]?.let { stored -> runCatching { ThemeMode.valueOf(stored) }.getOrNull() } ?: ThemeMode.SYSTEM
     }
 
-    /** The signed-in Gmail address, also used as the userId on every entity (SPEC.md section 11). */
+    /** The connected Gmail address, or null when the app is used without Gmail. Says only whether there is a mailbox to read - use [userId] to find the user's data. */
     val signedInEmail: Flow<String?> = dataStore.data.map { prefs -> prefs[SIGNED_IN_EMAIL] }
 
     /**
-     * True once the onboarding wizard (sign-in, notification permission asked, API key entered or
-     * explicitly skipped) has run to completion - gates whether the app's start destination is the
-     * onboarding screen or straight to Packages. Reset to false on sign-out, since a signed-out user
-     * must go through the wizard again.
+     * The userId on every entity (SPEC.md section 11). It never changes once set, so packages stay
+     * in place when Gmail is connected, disconnected or switched. Null only until the user picks, in
+     * onboarding, whether to connect Gmail.
+     */
+    val userId: Flow<String?> = dataStore.data.map { prefs -> userId(prefs) }
+
+    private fun userId(prefs: Preferences): String? = prefs[USER_ID] ?: prefs[SIGNED_IN_EMAIL]
+
+    /**
+     * True once the onboarding wizard (Gmail connected or skipped, notification permission asked, API
+     * key entered or skipped) has run to completion - gates whether the app's start destination is the
+     * onboarding screen or straight to Packages. Disconnecting Gmail doesn't reset it.
      */
     val onboardingCompleted: Flow<Boolean> = dataStore.data.map { prefs -> prefs[ONBOARDING_COMPLETED] ?: false }
 
@@ -81,6 +90,20 @@ class UserPreferences @Inject constructor(
 
     suspend fun setStoreOrdersBackfilled(done: Boolean) {
         dataStore.edit { it[STORE_ORDERS_BACKFILLED] = done }
+    }
+
+    /** Whether text messages are scanned too (SPEC.md section 4.1) - off until the user turns it on, which is also when Android asks for the permission. */
+    val smsScanEnabled: Flow<Boolean> = dataStore.data.map { prefs -> prefs[SMS_SCAN_ENABLED] ?: false }
+
+    suspend fun setSmsScanEnabled(enabled: Boolean) {
+        dataStore.edit { it[SMS_SCAN_ENABLED] = enabled }
+    }
+
+    /** Messages received up to this moment were already scanned. Null before the first SMS scan. */
+    val smsScannedUntilEpochMillis: Flow<Long?> = dataStore.data.map { prefs -> prefs[SMS_SCANNED_UNTIL] }
+
+    suspend fun setSmsScannedUntilEpochMillis(epochMillis: Long) {
+        dataStore.edit { it[SMS_SCANNED_UNTIL] = epochMillis }
     }
 
     /** The WorkManager WorkInfo.id (as a string) of the last scan-result toast actually shown, so a
@@ -116,9 +139,28 @@ class UserPreferences @Inject constructor(
         dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
-    suspend fun setSignedInEmail(email: String?) {
+    suspend fun connectGmail(email: String) {
         dataStore.edit { prefs ->
-            if (email == null) prefs.remove(SIGNED_IN_EMAIL) else prefs[SIGNED_IN_EMAIL] = email
+            val previousEmail = prefs[LAST_GMAIL_ADDRESS] ?: prefs[SIGNED_IN_EMAIL]
+            if (previousEmail != null && previousEmail != email) {
+                // The scan position belongs to the previous mailbox. Without it, the new one gets a full first scan.
+                val userId = userId(prefs)
+                prefs.remove(stringPreferencesKey("gmail_history_id_$userId"))
+                prefs.remove(stringPreferencesKey("scan_pending_ids_$userId"))
+                prefs.remove(intPreferencesKey("scan_total_count_$userId"))
+                userId?.let { prefs[USER_ID] = it }
+            }
+            prefs[SIGNED_IN_EMAIL] = email
+            prefs[LAST_GMAIL_ADDRESS] = email
+        }
+    }
+
+    /** Also how the app starts without Gmail in the first place. Everything already tracked stays. */
+    suspend fun disconnectGmail() {
+        dataStore.edit { prefs ->
+            prefs[USER_ID] = userId(prefs) ?: LOCAL_USER_ID
+            prefs[SIGNED_IN_EMAIL]?.let { prefs[LAST_GMAIL_ADDRESS] = it }
+            prefs.remove(SIGNED_IN_EMAIL)
         }
     }
 
@@ -143,11 +185,16 @@ class UserPreferences @Inject constructor(
         val AUTO_ARCHIVE_AFTER_DELIVERY_DAYS = intPreferencesKey("auto_archive_after_delivery_days")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val SIGNED_IN_EMAIL = stringPreferencesKey("signed_in_email")
+        val USER_ID = stringPreferencesKey("user_id")
+        val LAST_GMAIL_ADDRESS = stringPreferencesKey("last_gmail_address")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val PII_SNIPPETS_CLEANED = booleanPreferencesKey("pii_snippets_cleaned_v1")
         val STORE_ORDERS_BACKFILLED = booleanPreferencesKey("store_orders_backfilled_v1")
         val OLD_PACKAGES_CLEANED_UP = booleanPreferencesKey("old_packages_cleaned_up_v1")
         val LAST_SHOWN_SCAN_WORK_ID = stringPreferencesKey("last_shown_scan_work_id")
+        val SMS_SCAN_ENABLED = booleanPreferencesKey("sms_scan_enabled")
+        val SMS_SCANNED_UNTIL = longPreferencesKey("sms_scanned_until_v4") // v4: read the last month again, for HFD's messages
+        const val LOCAL_USER_ID = "local"
         const val DEFAULT_REFRESH_INTERVAL_MINUTES = 15
         const val DEFAULT_TRACKING_PROVIDER_ID = "ship24"
         const val DEFAULT_EMAIL_COVERAGE_THRESHOLD_DAYS = 5

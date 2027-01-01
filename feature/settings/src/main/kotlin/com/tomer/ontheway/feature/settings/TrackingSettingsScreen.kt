@@ -25,9 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +45,9 @@ object TrackingSettingsRoute {
     const val ROUTE = "settings/tracking"
 }
 
+private fun apiKeyPageUrl(providerId: String): String =
+    if (providerId == Ship24Provider.PROVIDER_ID) Ship24Provider.API_KEY_PAGE_URL else SeventeenTrackProvider.API_KEY_PAGE_URL
+
 @Composable
 fun TrackingSettingsScreen(
     onBack: () -> Unit,
@@ -56,6 +61,7 @@ fun TrackingSettingsScreen(
     val quotaState by viewModel.quotaState.collectAsStateWithLifecycle()
     var apiKeyInput by remember { mutableStateOf("") }
     var apiKeyVisible by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
     val isoDateFormat = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
     // Shows the already-saved key (masked by PasswordVisualTransformation unless apiKeyVisible) until
     // the user starts typing a replacement, at which point that takes over.
@@ -117,6 +123,12 @@ fun TrackingSettingsScreen(
                         modifier = Modifier.padding(top = 4.dp),
                     ) {
                         Text(text = stringResource(R.string.settings_api_key_save))
+                    }
+                    TextButton(onClick = { uriHandler.openUri(apiKeyPageUrl(selectedTrackingProviderId)) }) {
+                        Text(
+                            text = stringResource(R.string.settings_api_key_get),
+                            textDecoration = TextDecoration.Underline,
+                        )
                     }
                 }
             }
@@ -196,6 +208,12 @@ fun TrackingSettingsScreen(
                         text = stringResource(R.string.settings_email_coverage_threshold_header),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_email_coverage_threshold_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 6.dp),
                     )
                     SegmentedControl(
                         options = listOf(3, 5, 7, 14),

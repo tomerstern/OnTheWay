@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.tomer.ontheway.core.data.local.AppDatabase
 import com.tomer.ontheway.core.data.local.dao.PackageDao
+import com.tomer.ontheway.core.data.local.dao.PickupPointDao
 import com.tomer.ontheway.core.data.local.dao.ScannedEmailDao
 import com.tomer.ontheway.core.data.local.dao.SuggestionDao
 import com.tomer.ontheway.core.data.local.dao.TrackingEventDao
@@ -45,4 +46,7 @@ object DatabaseModule {
 
     @Provides
     fun provideScannedEmailDao(database: AppDatabase): ScannedEmailDao = database.scannedEmailDao()
+
+    @Provides
+    fun providePickupPointDao(database: AppDatabase): PickupPointDao = database.pickupPointDao()
 }

@@ -4,6 +4,7 @@ import com.tomer.ontheway.domain.detection.TrackingNumberDetector
 import com.tomer.ontheway.domain.mail.MailSource
 import com.tomer.ontheway.domain.repository.ImageCacheRepository
 import com.tomer.ontheway.domain.repository.PackageRepository
+import com.tomer.ontheway.domain.repository.PickupPointRepository
 import com.tomer.ontheway.domain.repository.ProviderQuotaRepository
 import com.tomer.ontheway.domain.repository.ScanProgressRepository
 import com.tomer.ontheway.domain.repository.ScannedEmailRepository
@@ -24,10 +25,13 @@ import com.tomer.ontheway.domain.usecase.BackfillStoreOrdersUseCase
 import com.tomer.ontheway.domain.usecase.DeleteOldPackagesUseCase
 import com.tomer.ontheway.domain.usecase.EnrichPackageDetailsLogger
 import com.tomer.ontheway.domain.usecase.EnrichPackageDetailsUseCase
+import com.tomer.ontheway.domain.usecase.LinkSuggestionToPackageUseCase
 import com.tomer.ontheway.domain.usecase.PruneInvalidProductImagesUseCase
 import com.tomer.ontheway.domain.usecase.PruneStaleSuggestionsUseCase
 import com.tomer.ontheway.domain.usecase.RefreshTrackingUseCase
 import com.tomer.ontheway.domain.usecase.ScanMailboxUseCase
+import com.tomer.ontheway.domain.usecase.ScanSmsUseCase
+import com.tomer.ontheway.domain.sms.SmsSource
 import com.tomer.ontheway.domain.util.TimeProvider
 import dagger.Module
 import dagger.Provides
@@ -63,6 +67,22 @@ object UseCaseModule {
         scanProgressRepository = scanProgressRepository,
         imageCacheRepository = imageCacheRepository,
         trackingEventRepository = trackingEventRepository,
+        timeProvider = timeProvider,
+    )
+
+    @Provides
+    @Singleton
+    fun provideScanSmsUseCase(
+        smsSource: SmsSource,
+        packageRepository: PackageRepository,
+        trackingEventRepository: TrackingEventRepository,
+        pickupPointRepository: PickupPointRepository,
+        timeProvider: TimeProvider,
+    ): ScanSmsUseCase = ScanSmsUseCase(
+        smsSource = smsSource,
+        packageRepository = packageRepository,
+        trackingEventRepository = trackingEventRepository,
+        pickupPointRepository = pickupPointRepository,
         timeProvider = timeProvider,
     )
 
@@ -206,6 +226,18 @@ object UseCaseModule {
         packageRepository = packageRepository,
         carrierResolver = carrierResolver,
         timeProvider = timeProvider,
+    )
+
+    @Provides
+    @Singleton
+    fun provideLinkSuggestionToPackageUseCase(
+        addTrackingNumberToPackageUseCase: AddTrackingNumberToPackageUseCase,
+        packageRepository: PackageRepository,
+        suggestionRepository: SuggestionRepository,
+    ): LinkSuggestionToPackageUseCase = LinkSuggestionToPackageUseCase(
+        addTrackingNumberToPackageUseCase = addTrackingNumberToPackageUseCase,
+        packageRepository = packageRepository,
+        suggestionRepository = suggestionRepository,
     )
 
     @Provides

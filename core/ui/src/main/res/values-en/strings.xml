@@ -17,6 +17,7 @@
 
     <string name="carrier_israel_post">Israel Post</string>
     <string name="carrier_bar_ltd">Bar Distribution</string>
+    <string name="carrier_cheetah">Cheetah</string>
 
     <string name="tracking_number_copy_cd">Copy tracking number</string>
     <string name="tracking_number_copied">Tracking number copied</string>

@@ -39,7 +39,7 @@ class SuggestionActionFromNotificationReceiver : BroadcastReceiver() {
                 when (action) {
                     ACTION_APPROVE -> {
                         val suggestion = suggestionRepository.getById(suggestionId) ?: return@launch
-                        val userId = userPreferences.signedInEmail.first() ?: return@launch
+                        val userId = userPreferences.userId.first() ?: return@launch
                         approveSuggestionUseCase.approve(userId, suggestion)
                     }
                     ACTION_REJECT -> suggestionRepository.markRejected(suggestionId)

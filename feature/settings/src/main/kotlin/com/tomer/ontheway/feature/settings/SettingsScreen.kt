@@ -1,6 +1,13 @@
 package com.tomer.ontheway.feature.settings
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,14 +32,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tomer.ontheway.core.data.R as DataR
 import com.tomer.ontheway.core.data.datastore.ThemeMode
@@ -156,6 +171,26 @@ fun SettingsScreen(
             }
 
             item {
+                SettingsNavigationRow(
+                    title = stringResource(R.string.settings_tracking_provider_header),
+                    onClick = onNavigateToTrackingSettings,
+                )
+            }
+
+            item {
+                SettingsSectionCard(title = stringResource(R.string.settings_account_header)) {
+                    Text(text = signedInEmail ?: stringResource(R.string.settings_not_signed_in))
+                    if (signedInEmail == null) {
+                        ConnectGmailButton(viewModel)
+                    } else {
+                        OutlinedButton(onClick = viewModel::signOut, shape = PillShape, modifier = Modifier.padding(top = 10.dp)) {
+                            Text(text = stringResource(R.string.settings_sign_out))
+                        }
+                    }
+                }
+            }
+
+            if (signedInEmail != null) item {
                 SettingsSectionCard(title = stringResource(R.string.settings_email_history_header)) {
                     Text(
                         text = stringResource(R.string.settings_email_history_description),
@@ -180,21 +215,96 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSectionCard(title = stringResource(R.string.settings_account_header)) {
-                    Text(text = signedInEmail ?: stringResource(R.string.settings_not_signed_in))
-                    if (signedInEmail != null) {
-                        OutlinedButton(onClick = viewModel::signOut, shape = PillShape, modifier = Modifier.padding(top = 10.dp)) {
-                            Text(text = stringResource(R.string.settings_sign_out))
-                        }
-                    }
-                }
-            }
-
-            item {
-                SettingsNavigationRow(
-                    title = stringResource(R.string.settings_tracking_provider_header),
-                    onClick = onNavigateToTrackingSettings,
+                val smsScanEnabled by viewModel.smsScanEnabled.collectAsStateWithLifecycle()
+                SmsScanCard(
+                    enabled = smsScanEnabled,
+                    hasPermission = viewModel::hasSmsPermission,
+                    onEnabledChange = viewModel::setSmsScanEnabled,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConnectGmailButton(viewModel: SettingsViewModel) {
+    val activity = LocalActivity.current
+    val consentIntent by viewModel.gmailConsentIntent.collectAsStateWithLifecycle()
+    val failed by viewModel.gmailConnectFailed.collectAsStateWithLifecycle()
+    val consentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        viewModel.onGmailConsentResult(result.data)
+    }
+    LaunchedEffect(consentIntent) {
+        consentIntent?.let {
+            viewModel.onGmailConsentLaunched()
+            consentLauncher.launch(IntentSenderRequest.Builder(it.intentSender).build())
+        }
+    }
+    OutlinedButton(
+        onClick = { activity?.let(viewModel::connectGmail) },
+        shape = PillShape,
+        modifier = Modifier.padding(top = 10.dp),
+    ) {
+        Text(text = stringResource(R.string.settings_connect_gmail))
+    }
+    if (failed) {
+        Text(
+            text = stringResource(R.string.settings_connect_gmail_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+/** Android's own permission question comes up when the switch is turned on, never before. */
+@Composable
+private fun SmsScanCard(enabled: Boolean, hasPermission: () -> Boolean, onEnabledChange: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    var permitted by remember { mutableStateOf(hasPermission()) }
+    var refused by remember { mutableStateOf(false) }
+    // The permission can also be changed in Android's settings while the app is in the background.
+    LifecycleResumeEffect(Unit) {
+        permitted = hasPermission()
+        onPauseOrDispose { }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        permitted = granted
+        refused = !granted
+        if (granted) onEnabledChange(true)
+    }
+    val isOn = enabled && permitted
+    SettingsSectionCard(
+        title = stringResource(R.string.settings_sms_header),
+        headerAction = {
+            Switch(
+                checked = isOn,
+                onCheckedChange = { turnOn ->
+                    when {
+                        !turnOn -> onEnabledChange(false)
+                        permitted -> onEnabledChange(true)
+                        else -> permissionLauncher.launch(Manifest.permission.READ_SMS)
+                    }
+                },
+            )
+        },
+    ) {
+        Text(
+            text = stringResource(R.string.settings_sms_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!permitted && (refused || enabled)) {
+            Text(
+                text = stringResource(R.string.settings_sms_permission_missing),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            TextButton(onClick = {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            }) {
+                Text(text = stringResource(R.string.settings_sms_open_settings))
             }
         }
     }

@@ -28,6 +28,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // The downloadable APK is signed with this machine's own debug key: it is the one registered
+            // in Google Cloud, and a different key could not update an app that is already installed.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

@@ -1,5 +1,6 @@
 package com.tomer.ontheway.core.data.tracking
 
+import com.tomer.ontheway.core.data.security.SecureKeyStore
 import com.tomer.ontheway.core.data.tracking.ship24.Ship24Provider
 import com.tomer.ontheway.core.data.tracking.seventeentrack.SeventeenTrackProvider
 import com.tomer.ontheway.domain.tracking.TrackingProvider
@@ -12,9 +13,14 @@ import javax.inject.Singleton
 class DefaultTrackingProviderRegistry @Inject constructor(
     private val ship24Provider: Ship24Provider,
     private val seventeenTrackProvider: SeventeenTrackProvider,
+    private val secureKeyStore: SecureKeyStore,
 ) : TrackingProviderRegistry {
 
-    override fun priorityOrder(): List<String> = listOf(Ship24Provider.PROVIDER_ID, SeventeenTrackProvider.PROVIDER_ID)
+    override fun priorityOrder(): List<String> =
+        listOf(Ship24Provider.PROVIDER_ID, SeventeenTrackProvider.PROVIDER_ID).filter(::isAvailable)
+
+    override fun isAvailable(providerId: String?): Boolean =
+        !secureKeyStore.getApiKey(provider(providerId).id).isNullOrBlank()
 
     override fun provider(providerId: String?): TrackingProvider = when (providerId) {
         SeventeenTrackProvider.PROVIDER_ID -> seventeenTrackProvider

@@ -132,6 +132,9 @@ fun Carrier.displayName(): String = when (this) {
     Carrier.YANWEN -> "Yanwen"
     Carrier.ISRAEL_POST -> stringResource(R.string.carrier_israel_post)
     Carrier.BAR_LTD -> stringResource(R.string.carrier_bar_ltd)
+    Carrier.CHEETAH -> stringResource(R.string.carrier_cheetah)
+    Carrier.HFD -> "Epost (HFD)"
+    Carrier.PARCEL_HOME -> "Parcel Home"
     Carrier.AMAZON_ORDER -> "Amazon"
     Carrier.STORE_ORDER -> ""
     Carrier.UNKNOWN -> ""

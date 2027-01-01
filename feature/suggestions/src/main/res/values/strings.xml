@@ -3,6 +3,9 @@
     <string name="suggestions_placeholder">אין הצעות ממתינות לאישור</string>
     <string name="suggestions_empty_title">הכל מעודכן!</string>
     <string name="suggestions_approve">אשר והוסף</string>
+    <string name="suggestions_link">שייך לחבילה</string>
+    <string name="suggestions_link_title">לאיזו חבילה לשייך?</string>
+    <string name="suggestions_link_message">%1$s יתווסף לחבילה שתיבחר, ולא תיפתח חבילה חדשה.</string>
     <string name="suggestions_reject">דחה</string>
     <plurals name="suggestions_banner_title">
         <item quantity="one">אותר משלוח חדש במייל</item>

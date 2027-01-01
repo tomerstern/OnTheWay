@@ -11,6 +11,7 @@ import com.tomer.ontheway.domain.usecase.AddPackageManuallyUseCase
 import com.tomer.ontheway.domain.usecase.AddPackageResult
 import com.tomer.ontheway.domain.usecase.RefreshTrackingUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,18 +43,27 @@ class PackagesViewModel @Inject constructor(
     private val _clipboardSuggestion = MutableStateFlow<String?>(null)
     val clipboardSuggestion: StateFlow<String?> = _clipboardSuggestion.asStateFlow()
 
-    val packages: StateFlow<List<Package>> = userPreferences.signedInEmail
-        .flatMapLatest { email -> if (email != null) packageRepository.observeActive(email) else flowOf(emptyList()) }
+    val packages: StateFlow<List<Package>> = userPreferences.userId
+        .flatMapLatest { userId -> if (userId != null) packageRepository.observeActive(userId) else flowOf(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     suspend fun addPackageManually(trackingNumber: String, productName: String?, storeId: String?): AddPackageResult {
-        val userId = userPreferences.signedInEmail.first() ?: return AddPackageResult.InvalidInput
+        val userId = userPreferences.userId.first() ?: return AddPackageResult.InvalidInput
         val result = addPackageManuallyUseCase.add(userId, trackingNumber, productName, storeId)
         // Register the new package with a tracking provider and fetch its first status
         // immediately, instead of waiting for the next periodic/manual scan - launched separately
         // so a slow provider call never delays the dialog closing on a successful add.
         if (result is AddPackageResult.Added) {
-            viewModelScope.launch { refreshTrackingUseCase.refresh(userId) }
+            viewModelScope.launch {
+                try {
+                    refreshTrackingUseCase.refresh(userId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Offline or a provider error - the package is saved, and the next scan retries.
+                    Log.w("PackagesViewModel", "Refresh after adding a package failed: ${e.message}")
+                }
+            }
         }
         return result
     }

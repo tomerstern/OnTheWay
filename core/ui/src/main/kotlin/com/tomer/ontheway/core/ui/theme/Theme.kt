@@ -163,3 +163,11 @@ fun OnTheWayTheme(
         )
     }
 }
+
+/** Light colours for [content] alone, whatever the app's theme - for a picture that leaves the app. Doesn't touch the window's system bars. */
+@Composable
+fun OnTheWayLightContent(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalAppDarkTheme provides false) {
+        MaterialTheme(colorScheme = LightColors, typography = OnTheWayTypography, shapes = OnTheWayShapes, content = content)
+    }
+}

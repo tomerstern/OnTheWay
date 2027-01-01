@@ -255,6 +255,41 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
+    fun `migration 10 to 11 creates exactly the table Room expects`() {
+        open().use { connection ->
+            connection.createV1Schema()
+            // Later versions only add columns, which SQLite writes into the stored statement differently.
+            AppDatabase.ALL_MIGRATIONS.filter { it.endVersion <= 11 }.forEach { it.migrate(connection) }
+
+            val schema = java.io.File("schemas/com.tomer.ontheway.core.data.local.AppDatabase/11.json").readText()
+            val expected = Regex("\"createSql\": \"(CREATE TABLE IF NOT EXISTS [^\"]*trackingNumberId[^\"]*shelfCode[^\"]*)\"").find(schema)!!
+                .groupValues[1].replace("\${TABLE_NAME}", "pickup_points").removePrefix("CREATE TABLE IF NOT EXISTS ")
+            connection.prepare("SELECT sql FROM sqlite_master WHERE name = 'pickup_points'").use { stmt ->
+                assertThat(stmt.step()).isTrue()
+                assertThat(stmt.getText(0).removePrefix("CREATE TABLE ")).isEqualTo(expected)
+            }
+        }
+    }
+
+    @Test
+    fun `migration 12 to 13 marks existing pickup points as Israel Post's`() {
+        open().use { connection ->
+            connection.createV1Schema()
+            AppDatabase.ALL_MIGRATIONS.filter { it.endVersion <= 12 }.forEach { it.migrate(connection) }
+            connection.execSQL("INSERT INTO pickup_points (trackingNumberId, userId, name, notifiedAtEpochMillis) VALUES (1, 'me', 'Shop', 1000)")
+
+            AppDatabase.MIGRATION_12_13.migrate(connection)
+
+            assertThat(columns(connection, "pickup_points")["courier"]).isEqualTo(ColumnInfo("TEXT", true))
+            connection.prepare("SELECT name, courier FROM pickup_points").use { stmt ->
+                assertThat(stmt.step()).isTrue()
+                assertThat(stmt.getText(0)).isEqualTo("Shop")
+                assertThat(stmt.getText(1)).isEqualTo("ISRAEL_POST")
+            }
+        }
+    }
+
+    @Test
     fun `full migration chain from 1 to latest preserves data`() {
         open().use { connection ->
             connection.createV1Schema()

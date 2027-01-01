@@ -11,6 +11,7 @@
     <string name="app_scanning_label">Scanning…</string>
     <string name="app_scanning_progress">Scanning… (%1$d/%2$d)</string>
     <string name="app_scan_result_summary">%1$d emails scanned · %2$d new packages · %3$d updated</string>
+    <string name="app_scan_result_summary_no_gmail">%1$d new packages · %2$d updated</string>
     <string name="app_not_signed_in">Not signed in - go to the sign-in screen</string>
     <string name="app_scan_failed">Scan failed</string>
     <string name="app_scan_failed_with_message">Scan failed: %1$s</string>

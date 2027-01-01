@@ -99,8 +99,8 @@ class AppViewModel @Inject constructor(
     val themeMode: StateFlow<ThemeMode> = userPreferences.themeMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.SYSTEM)
 
-    val pendingSuggestionsCount: StateFlow<Int> = userPreferences.signedInEmail
-        .flatMapLatest { email -> if (email != null) suggestionRepository.observePending(email) else flowOf(emptyList()) }
+    val pendingSuggestionsCount: StateFlow<Int> = userPreferences.userId
+        .flatMapLatest { userId -> if (userId != null) suggestionRepository.observePending(userId) else flowOf(emptyList()) }
         .map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
@@ -113,33 +113,38 @@ class AppViewModel @Inject constructor(
 
     fun refreshLastSync() {
         viewModelScope.launch {
-            val userId = userPreferences.signedInEmail.first() ?: return@launch
+            val userId = userPreferences.userId.first() ?: return@launch
             _lastSyncAtEpochMillis.value = syncStateRepository.getLastSyncAtEpochMillis(userId)
         }
     }
 
     fun scanNow() {
         viewModelScope.launch {
-            val userId = userPreferences.signedInEmail.first()
-            if (userId == null) {
+            if (userPreferences.userId.first() == null) {
                 _signInMessage.value = AppMessage(R.string.app_not_signed_in)
                 return@launch
             }
+            if (userPreferences.signedInEmail.first() == null) {
+                enqueueScan()
+                return@launch
+            }
             when (val outcome = authorizationManager.requestAccess()) {
-                is GmailAuthorizationOutcome.Granted -> {
-                    _signInMessage.value = null
-                    _reconsentIntent.value = null
-                    val request = OneTimeWorkRequestBuilder<ScanMailboxWorker>()
-                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
-                        .build()
-                    workManager.enqueueUniqueWork(ScanMailboxWorker.UNIQUE_WORK_NAME, ExistingWorkPolicy.KEEP, request)
-                }
+                is GmailAuthorizationOutcome.Granted -> enqueueScan()
                 is GmailAuthorizationOutcome.ConsentRequired ->
                     _reconsentIntent.value = outcome.pendingIntent
                 is GmailAuthorizationOutcome.Failure ->
                     _signInMessage.value = AppMessage(R.string.app_scan_failed_with_message, outcome.message)
             }
         }
+    }
+
+    private fun enqueueScan() {
+        _signInMessage.value = null
+        _reconsentIntent.value = null
+        val request = OneTimeWorkRequestBuilder<ScanMailboxWorker>()
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+            .build()
+        workManager.enqueueUniqueWork(ScanMailboxWorker.UNIQUE_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
     /**
@@ -180,7 +185,7 @@ class AppViewModel @Inject constructor(
         WorkInfo.State.SUCCEEDED -> {
             refreshLastSync()
             ScanUiState.Succeeded(
-                emailsScanned = outputData.getInt(ScanMailboxWorker.KEY_EMAILS_SCANNED, 0),
+                emailsScanned = outputData.getInt(ScanMailboxWorker.KEY_EMAILS_SCANNED, 0).takeIf { it != ScanMailboxWorker.NO_MAILBOX },
                 packagesCreated = outputData.getInt(ScanMailboxWorker.KEY_PACKAGES_CREATED, 0),
                 suggestionsCreated = outputData.getInt(ScanMailboxWorker.KEY_SUGGESTIONS_CREATED, 0),
                 packagesUpdated = outputData.getInt(ScanMailboxWorker.KEY_PACKAGES_UPDATED, 0),

@@ -1,6 +1,8 @@
 package com.tomer.ontheway.feature.settings
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.BackoffPolicy
@@ -10,6 +12,7 @@ import androidx.work.WorkManager
 import com.tomer.ontheway.core.data.auth.GmailAuthorizationManager
 import com.tomer.ontheway.core.data.auth.GmailAuthorizationOutcome
 import com.tomer.ontheway.core.data.auth.GoogleSignInManager
+import com.tomer.ontheway.core.data.auth.GoogleSignInResult
 import com.tomer.ontheway.core.data.datastore.ThemeMode
 import com.tomer.ontheway.core.data.datastore.UserPreferences
 import com.tomer.ontheway.core.data.locale.AppLanguage
@@ -17,6 +20,7 @@ import com.tomer.ontheway.core.data.locale.AppLocale
 import com.tomer.ontheway.core.data.notification.NotificationHelper
 import com.tomer.ontheway.core.data.notification.NotificationType
 import com.tomer.ontheway.core.data.security.SecureKeyStore
+import com.tomer.ontheway.core.data.sms.InboxSmsSource
 import com.tomer.ontheway.core.data.tracking.ship24.Ship24Provider
 import com.tomer.ontheway.core.data.worker.BackfillEmailStatusWorker
 import com.tomer.ontheway.core.data.worker.PeriodicWorkScheduler
@@ -52,6 +56,7 @@ class SettingsViewModel @Inject constructor(
     private val authorizationManager: GmailAuthorizationManager,
     private val providerQuotaRepository: ProviderQuotaRepository,
     private val notificationHelper: NotificationHelper,
+    private val inboxSmsSource: InboxSmsSource,
 ) : ViewModel() {
     private val workManager = WorkManager.getInstance(context)
 
@@ -117,7 +122,7 @@ class SettingsViewModel @Inject constructor(
 
     fun refreshLastSync() {
         viewModelScope.launch {
-            val userId = userPreferences.signedInEmail.first() ?: return@launch
+            val userId = userPreferences.userId.first() ?: return@launch
             _lastSyncAtEpochMillis.value = syncStateRepository.getLastSyncAtEpochMillis(userId)
         }
     }
@@ -162,6 +167,19 @@ class SettingsViewModel @Inject constructor(
         notificationHelper.createChannels()
     }
 
+    val smsScanEnabled: StateFlow<Boolean> = userPreferences.smsScanEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun hasSmsPermission(): Boolean = inboxSmsSource.hasPermission()
+
+    /** Turning it on scans right away, so the result shows without waiting for the next scheduled scan. */
+    fun setSmsScanEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferences.setSmsScanEnabled(enabled)
+            if (enabled) scanNow()
+        }
+    }
+
     fun setEmailCoverageThresholdDays(days: Int) {
         viewModelScope.launch { userPreferences.setEmailCoverageThresholdDays(days) }
     }
@@ -186,25 +204,68 @@ class SettingsViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch {
             googleSignInManager.signOut()
-            userPreferences.setSignedInEmail(null)
-            // A signed-out user must go through the onboarding wizard again on their next launch.
-            userPreferences.setOnboardingCompleted(false)
+            userPreferences.disconnectGmail()
+        }
+    }
+
+    private var pendingEmail: String? = null
+
+    private val _gmailConsentIntent = MutableStateFlow<PendingIntent?>(null)
+    val gmailConsentIntent: StateFlow<PendingIntent?> = _gmailConsentIntent.asStateFlow()
+
+    private val _gmailConnectFailed = MutableStateFlow(false)
+    val gmailConnectFailed: StateFlow<Boolean> = _gmailConnectFailed.asStateFlow()
+
+    /** The account is saved only once reading its mail was allowed, so a half-finished attempt leaves the app as it was. */
+    fun connectGmail(activityContext: Context) {
+        viewModelScope.launch {
+            _gmailConnectFailed.value = false
+            when (val result = googleSignInManager.signIn(activityContext)) {
+                is GoogleSignInResult.Success -> {
+                    pendingEmail = result.email
+                    handleGmailAuthorization(authorizationManager.requestAccess())
+                }
+                is GoogleSignInResult.Failure -> _gmailConnectFailed.value = true
+            }
+        }
+    }
+
+    fun onGmailConsentLaunched() {
+        _gmailConsentIntent.value = null
+    }
+
+    fun onGmailConsentResult(data: Intent?) {
+        viewModelScope.launch { handleGmailAuthorization(authorizationManager.handleConsentResult(data)) }
+    }
+
+    private suspend fun handleGmailAuthorization(outcome: GmailAuthorizationOutcome) {
+        when (outcome) {
+            is GmailAuthorizationOutcome.Granted -> {
+                val email = pendingEmail
+                if (email == null) {
+                    _gmailConnectFailed.value = true
+                } else {
+                    userPreferences.connectGmail(email)
+                    enqueueScan()
+                }
+            }
+            is GmailAuthorizationOutcome.ConsentRequired -> _gmailConsentIntent.value = outcome.pendingIntent
+            is GmailAuthorizationOutcome.Failure -> _gmailConnectFailed.value = true
         }
     }
 
     fun scanNow() {
         viewModelScope.launch {
-            if (userPreferences.signedInEmail.first() == null) return@launch
-            when (authorizationManager.requestAccess()) {
-                is GmailAuthorizationOutcome.Granted -> {
-                    val request = OneTimeWorkRequestBuilder<ScanMailboxWorker>()
-                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
-                        .build()
-                    workManager.enqueueUniqueWork(ScanMailboxWorker.UNIQUE_WORK_NAME, ExistingWorkPolicy.KEEP, request)
-                }
-                else -> Unit
-            }
+            val hasGmail = userPreferences.signedInEmail.first() != null
+            if (!hasGmail || authorizationManager.requestAccess() is GmailAuthorizationOutcome.Granted) enqueueScan()
         }
+    }
+
+    private fun enqueueScan() {
+        val request = OneTimeWorkRequestBuilder<ScanMailboxWorker>()
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+            .build()
+        workManager.enqueueUniqueWork(ScanMailboxWorker.UNIQUE_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
     val isBackfillingEmailStatus: StateFlow<Boolean> = workManager

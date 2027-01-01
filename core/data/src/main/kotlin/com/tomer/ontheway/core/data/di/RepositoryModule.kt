@@ -6,19 +6,23 @@ import com.tomer.ontheway.core.data.repository.DataStoreScanProgressRepository
 import com.tomer.ontheway.core.data.repository.DataStoreSyncStateRepository
 import com.tomer.ontheway.core.data.repository.OkHttpImageCacheRepository
 import com.tomer.ontheway.core.data.repository.RoomPackageRepository
+import com.tomer.ontheway.core.data.repository.RoomPickupPointRepository
 import com.tomer.ontheway.core.data.repository.RoomScannedEmailRepository
 import com.tomer.ontheway.core.data.repository.RoomSuggestionRepository
 import com.tomer.ontheway.core.data.repository.RoomTrackingEventRepository
+import com.tomer.ontheway.core.data.sms.InboxSmsSource
 import com.tomer.ontheway.core.data.util.SystemTimeProvider
 import com.tomer.ontheway.domain.mail.MailSource
 import com.tomer.ontheway.domain.repository.ImageCacheRepository
 import com.tomer.ontheway.domain.repository.PackageRepository
+import com.tomer.ontheway.domain.repository.PickupPointRepository
 import com.tomer.ontheway.domain.repository.ProviderQuotaRepository
 import com.tomer.ontheway.domain.repository.ScanProgressRepository
 import com.tomer.ontheway.domain.repository.ScannedEmailRepository
 import com.tomer.ontheway.domain.repository.SuggestionRepository
 import com.tomer.ontheway.domain.repository.SyncStateRepository
 import com.tomer.ontheway.domain.repository.TrackingEventRepository
+import com.tomer.ontheway.domain.sms.SmsSource
 import com.tomer.ontheway.domain.util.TimeProvider
 import dagger.Binds
 import dagger.Module
@@ -69,4 +73,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindProviderQuotaRepository(impl: DataStoreProviderQuotaRepository): ProviderQuotaRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPickupPointRepository(impl: RoomPickupPointRepository): PickupPointRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSmsSource(impl: InboxSmsSource): SmsSource
 }

@@ -11,6 +11,7 @@
     <string name="app_scanning_label">סורק…</string>
     <string name="app_scanning_progress">סורק… (%1$d/%2$d)</string>
     <string name="app_scan_result_summary">%1$d אימיילים נסרקו · %2$d חבילות חדשות · %3$d עודכנו</string>
+    <string name="app_scan_result_summary_no_gmail">%1$d חבילות חדשות · %2$d עודכנו</string>
     <string name="app_not_signed_in">לא מחובר - עברו למסך ההרשמה</string>
     <string name="app_scan_failed">הסריקה נכשלה</string>
     <string name="app_scan_failed_with_message">הסריקה נכשלה: %1$s</string>

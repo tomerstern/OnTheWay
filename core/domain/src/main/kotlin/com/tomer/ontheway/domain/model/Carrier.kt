@@ -14,13 +14,18 @@ enum class Carrier {
     /**
      * בר הפצה / Bar Ltd (bar-ltd.co.il) - an Israeli local-distribution courier whose own shipment
      * numbers are a bare, ambiguous digit shape ([com.tomer.ontheway.domain.detection.TrackingPatterns.FEDEX_12]-
-     * shaped by coincidence). Needs its own enum value (unlike Cheetah/HFD, which have no numeric
-     * pattern to disambiguate at all) so [com.tomer.ontheway.domain.usecase.RefreshTrackingUseCase]
+     * shaped by coincidence). Needs its own enum value so [com.tomer.ontheway.domain.usecase.RefreshTrackingUseCase]
      * can key its "never register with a provider that doesn't support this courier" rule off the
      * carrier, since [com.tomer.ontheway.domain.model.Package.storeId] deliberately never records a
      * carrier (see [StoreCategory.CARRIER]).
      */
     BAR_LTD,
+    /** צ'יטה - set on a package opened from Cheetah's own text message (SPEC.md section 4.1). Followed by its messages only, never registered with a provider. */
+    CHEETAH,
+    /** HFD and its pickup-point service Epost - set from its own text messages, and treated like [CHEETAH]. */
+    HFD,
+    /** Parcel Home, Cainiao's pickup shops - set from its own text messages, and treated like [CHEETAH]. */
+    PARCEL_HOME,
     /**
      * Not a real carrier - Amazon's own internal order+shipment reference, for an order whose
      * email never names an actual external carrier tracking number at all (confirmed against real

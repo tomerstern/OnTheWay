@@ -5,6 +5,10 @@ A native Android app for personal use that connects to a Gmail account, scans th
 shipment tracking numbers, adds them to the app, tracks shipment status via an external tracking service,
 sends notifications on every update, and offers to archive packages after delivery.
 
+Both Gmail and the tracking service's API key are optional (user-requested, so the app can be given to
+other people). Without Gmail, packages come from text messages (section 4.1) and manual adding (section 6).
+Without a key, status comes from emails and text messages only.
+
 Phase 1: single user, Android only, installed directly from Android Studio (not via Play Store).
 The code must be ready for future expansion to iOS and to additional users (see section 11).
 
@@ -34,7 +38,11 @@ Key interfaces in domain:
 - CarrierResolver – identifies the carrier by pattern/prefix
 
 ## 4. Email Scanning
-- Source: Gmail only, single account.
+- Source: Gmail only, single account, optional. It can be skipped in onboarding, and connected or
+  disconnected later in Settings. Packages and settings stay as they are either way. Connecting a different
+  account scans that mailbox from the beginning.
+- Without Gmail, the same scheduled and manual scans still run, for text messages, tracking and automatic
+  archiving.
 - Initial scan: last 30 days.
 - Incremental scan: every 15 minutes (PeriodicWorkRequest, the Android minimum) using the Gmail History API
   (persist the last historyId). If the historyId has expired, fall back to a full scan of the last 30 days.
@@ -42,6 +50,33 @@ Key interfaces in domain:
 - "Scan now" action on the main screen (pull-to-refresh) and in settings.
 - Full support for emails in Hebrew and English.
 - An already-scanned email is never scanned again (persist messageId).
+
+### 4.1 Text message (SMS) scanning
+- Optional and off by default (user-requested addition). Turning it on is what asks for the
+  READ_SMS permission - in Settings, or in onboarding when Gmail was skipped. It runs as part of every scan: the first one looks back 30 days, later ones only
+  at messages received since.
+- A message counts when it names a tracking number the app already follows and reports a shipping status.
+  Only Israel Post's, Cheetah's, HFD's (Epost) and Parcel Home's messages may also open a new package. All other messages are ignored; no message is
+  stored whole, logged or sent anywhere.
+- The app never opens a link from a message by itself, since a sender name can be faked. Israel Post's
+  "press after collecting" link is kept (only for an address Israel Post really uses) and offered as a
+  "Confirm pickup" button, which asks before opening it. Cheetah's link opens from its button without asking; it is also
+  the only source for its opening hours, so its button says so. HFD's
+  link opens the same way; its page asks for the recipient's phone number before showing the hours.
+  Parcel Home's link only explains how to collect and isn't offered; its opening hours are in the message itself.
+- A package opened from Cheetah's, HFD's or Parcel Home's message is followed by that courier's messages only and never registered with a
+  tracking provider, to save quota. It stays "ready for pickup" until the user archives it, except that HFD's
+  after-collection survey marks the package it belongs to as delivered.
+- "Share" on the pickup card sends a picture of the package and its pickup card (always in light colours,
+  without "open now" and days left) to an app the user picks. Its caption holds only the Waze link and the
+  confirmation link, written for WhatsApp (`*` for bold). If the picture can't be made, the full details
+  are sent as text.
+- "Open now" / "closed" is worked out from the weekly hours and the current time in Israel, every minute
+  while the package is on screen.
+- "Waiting for collection" messages also give a pickup point: name, address and shelf code. Israel Post has
+  no public API for the rest, so while the user is viewing such a package the app opens Israel Post's page
+  for it (address built from the tracking number) and reads the opening hours, last collection day and
+  location. If the page can't be read, the message's own details are shown with a link to the page.
 
 ## 5. Tracking Number Detection
 ### 5.1 Candidate Extraction
@@ -67,7 +102,8 @@ Key interfaces in domain:
 
 ### 5.2 Confidence Score
 - High confidence (standard pattern + valid check digit, or strong context + known sender) → add automatically.
-- Low confidence / non-standard number → goes to "Suggestions" and awaits user approval (Approve / Reject).
+- Low confidence / non-standard number → goes to "Suggestions" and awaits user approval (Approve / Link / Reject).
+  "Link" opens the list of active packages and adds the number to the one picked instead of opening a new package.
   A rejected number is never suggested again.
 - Deduplication: the same tracking number is never added twice.
 
@@ -128,6 +164,8 @@ used to identify the store and display its icon.
   the same value again after the user dismisses it.
 
 ## 7. Shipment Tracking
+- An API key is optional. Without one no provider is ever called, and a key added later starts tracking the
+  packages that are still active.
 - Default provider: Ship24 (API key entered in the settings screen). Additional implementation: 17TRACK.
   Switchable in settings.
 - Carrier detection: first by pattern/prefix (CarrierResolver); if not identified – the provider's auto-detect.
@@ -170,7 +208,7 @@ used to identify the store and display its icon.
   COUNTRY, CUSTOMS, OUT_FOR_DELIVERY, READY_FOR_PICKUP, DELIVERED (reusing the existing
   `DeliveryStatusDetector` phrase list). It never emits IN_TRANSIT from email text, since that phrasing
   is too generic to be a reliable signal.
-- Every `TrackingEvent` carries a `source` (EMAIL or PROVIDER) so the two origins can be merged into one
+- Every `TrackingEvent` carries a `source` (EMAIL, SMS or PROVIDER) so the two origins can be merged into one
   timeline per package/tracking number without losing provenance. `ScanMailboxUseCase` records an
   EMAIL-sourced event (and advances the package's displayed status, never regressing a more recent
   update) as soon as a scanned email matches, at no provider cost.
@@ -193,8 +231,9 @@ used to identify the store and display its icon.
   since they were never competing for that quota in the first place. Which provider a tracking number
   is registered with is pinned at registration time and never changes afterward, even as the
   preferred provider for *new* registrations shifts with quota.
-- The Details screen's timeline shows a small icon per event indicating its source (email vs. the
-  active tracking provider).
+- The Details screen's timeline shows a small icon per event indicating its source (email, text
+  message or tracking provider) and a label naming it: Gmail, SMS, Ship24 or 17TRACK.
+- Text messages (section 4.1) count as coverage exactly like emails do.
 
 ## 8. Notifications
 - Send a notification for every event. A separate Notification Channel per type:
@@ -254,21 +293,23 @@ used to identify the store and display its icon.
   that stage. The same progress bar (same fill colors) also appears on the Package screen, next to
   its status pill.
   Top banner when there are pending suggestions. Pull-to-refresh. FAB for adding.
-- Suggestions screen: list of pending numbers with the email snippet where each was found, Approve/Reject buttons.
+- Suggestions screen: list of pending numbers with the email snippet where each was found, Approve/Link to package/Reject buttons.
 - Package screen: large product image, product name (editable), store, order number, all tracking numbers
   (with copy button, and a button to add another tracking number manually to the same package), carrier,
   the same 4-step progress bar as the main screen's cards, full event timeline, "Archive"/"Restore" (the
   latter when already archived) and "Delete" buttons.
 - Archive screen.
-- Settings screen: connected Gmail account + sign out, tracking provider selection + API key, refresh
+- Settings screen: Gmail account + connect/disconnect, tracking provider selection + API key, refresh
   interval, notification toggles, "Scan now", last sync status.
-- Onboarding: Google sign-in, Gmail permission, notification permission, request exemption from battery
-  optimization (so WorkManager runs on time), API key entry.
+- Onboarding: Google sign-in and Gmail permission, or continue without Gmail (which then offers SMS
+  scanning); notification permission, request exemption from battery optimization (so WorkManager runs on
+  time), optional API key entry.
 
 ## 11. Data, Security and Future Expansion
 - All data is stored locally only (Room). No cloud sync in phase 1.
 - The API key is stored encrypted (Keystore). Never store tokens or keys in code or in git.
-- Every DB entity includes a userId (even though there is currently a single user).
+- Every DB entity includes a userId (even though there is currently a single user). It is set once and does
+  not change when Gmail is connected, disconnected or switched.
 - Future expansion (do not implement now, but do not block it):
   - iOS: domain logic (including tracking-number detection) in pure Kotlin, ready to move to KMP.
   - Additional users: a future move to a backend server that holds the API key, receives webhooks from the
@@ -299,6 +340,7 @@ used to identify the store and display its icon.
 ## 14. Acceptance Criteria
 - A shipping email from AliExpress/Amazon/Temu is added automatically within 15 minutes, with product name
   and image when available.
+- The app can be set up and used without Gmail and without an API key.
 - A non-standard number appears in Suggestions and is not added without approval.
 - A tracking number in the clipboard is offered for adding when the app is opened.
 - A status change produces a notification of the matching type, and no notification is sent for a disabled type.

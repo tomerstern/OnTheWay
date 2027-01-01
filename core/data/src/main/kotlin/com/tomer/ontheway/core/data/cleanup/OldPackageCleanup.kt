@@ -9,7 +9,7 @@ import javax.inject.Inject
  * One-time pass (gated by [UserPreferences.oldPackagesCleanedUp]) that deletes every package over
  * a year old, per an explicit one-off user request - not a recurring rule, so this never runs
  * again after the first successful pass. Runs from OnTheWayApplication.onCreate(), at most once
- * per install; does nothing until a user is signed in (userId is required to query packages).
+ * per install; does nothing until onboarding has set a user (userId is required to query packages).
  */
 class OldPackageCleanup @Inject constructor(
     private val deleteOldPackagesUseCase: DeleteOldPackagesUseCase,
@@ -17,7 +17,7 @@ class OldPackageCleanup @Inject constructor(
 ) {
     suspend fun runIfNeeded() {
         if (userPreferences.oldPackagesCleanedUp.first()) return
-        val userId = userPreferences.signedInEmail.first() ?: return
+        val userId = userPreferences.userId.first() ?: return
         deleteOldPackagesUseCase.deleteOlderThanOneYear(userId)
         userPreferences.setOldPackagesCleanedUp(true)
     }

@@ -6,11 +6,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import com.tomer.ontheway.core.data.local.dao.PackageDao
+import com.tomer.ontheway.core.data.local.dao.PickupPointDao
 import com.tomer.ontheway.core.data.local.dao.ScannedEmailDao
 import com.tomer.ontheway.core.data.local.dao.SuggestionDao
 import com.tomer.ontheway.core.data.local.dao.TrackingEventDao
 import com.tomer.ontheway.core.data.local.dao.TrackingNumberDao
 import com.tomer.ontheway.core.data.local.entity.PackageEntity
+import com.tomer.ontheway.core.data.local.entity.PickupPointEntity
 import com.tomer.ontheway.core.data.local.entity.ScannedEmailEntity
 import com.tomer.ontheway.core.data.local.entity.SuggestionEntity
 import com.tomer.ontheway.core.data.local.entity.TrackingEventEntity
@@ -23,6 +25,7 @@ import com.tomer.ontheway.core.data.local.entity.TrackingNumberEntity
         TrackingEventEntity::class,
         SuggestionEntity::class,
         ScannedEmailEntity::class,
+        PickupPointEntity::class,
     ],
     // v4: added PackageEntity.isRegisteredForTracking and a uniqueness index on tracking_events
     // (SPEC.md section 7 / Phase 4 tracking-provider quota conservation).
@@ -40,7 +43,10 @@ import com.tomer.ontheway.core.data.local.entity.TrackingNumberEntity
     // v10: added PackageEntity.archivedAtEpochMillis - a dedicated "when archived" sort key for the
     // Archive screen, separate from lastUpdateAtEpochMillis (which means "last real status update"
     // and is shown on the card - archiving must never overwrite it with a fake recent update time).
-    version = 10,
+    // v11: added pickup_points - where a package is waiting, from Israel Post's text messages.
+    // v12: added PickupPointEntity.confirmUrl.
+    // v13: added PickupPointEntity.courier - Cheetah's messages give a pickup point too.
+    version = 13,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -49,6 +55,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun trackingEventDao(): TrackingEventDao
     abstract fun suggestionDao(): SuggestionDao
     abstract fun scannedEmailDao(): ScannedEmailDao
+    abstract fun pickupPointDao(): PickupPointDao
 
     companion object {
         const val DATABASE_NAME = "ontheway.db"
@@ -156,6 +163,33 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v11: added the pickup_points table. */
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `pickup_points` (`trackingNumberId` INTEGER NOT NULL, `userId` TEXT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `address` TEXT, `shelfCode` TEXT, `notifiedAtEpochMillis` INTEGER NOT NULL, " +
+                        "`collectBy` TEXT, `latitude` REAL, `longitude` REAL, `openingHours` TEXT, " +
+                        "`detailsFetchedAtEpochMillis` INTEGER, PRIMARY KEY(`trackingNumberId`), " +
+                        "FOREIGN KEY(`trackingNumberId`) REFERENCES `tracking_numbers`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+            }
+        }
+
+        /** v12: added PickupPointEntity.confirmUrl. */
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE pickup_points ADD COLUMN confirmUrl TEXT")
+            }
+        }
+
+        /** v13: added PickupPointEntity.courier. Every pickup point stored before it is Israel Post's. */
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE pickup_points ADD COLUMN courier TEXT NOT NULL DEFAULT 'ISRAEL_POST'")
+            }
+        }
+
         val ALL_MIGRATIONS = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -166,6 +200,9 @@ abstract class AppDatabase : RoomDatabase() {
             MIGRATION_7_8,
             MIGRATION_8_9,
             MIGRATION_9_10,
+            MIGRATION_10_11,
+            MIGRATION_11_12,
+            MIGRATION_12_13,
         )
     }
 }
