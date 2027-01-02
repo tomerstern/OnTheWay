@@ -410,7 +410,7 @@ fun TrackingNumberLabel(trackingNumber: String, modifier: Modifier = Modifier) {
 internal fun NormalizedStatus.progressFillColor(isDark: Boolean): Color = pillColors(isDark).dot
 
 /** Visible for testing - the shared "not yet reached" color for an unfilled segment, in either theme. */
-internal fun progressEmptyColor(isDark: Boolean): Color = if (isDark) SlateContainerDark else ProgressTrackLight
+fun progressEmptyColor(isDark: Boolean): Color = if (isDark) SlateContainerDark else ProgressTrackLight
 
 /**
  * The mockup's 4-segment progress bar for a package's shipment-lifecycle position. Every segment up

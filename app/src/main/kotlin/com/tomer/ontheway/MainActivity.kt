@@ -30,6 +30,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // recreate() after a language change keeps the old window, and with it the old layout direction.
+        window.decorView.layoutDirection = resources.configuration.layoutDirection
         applyDeepLinkFrom(intent)
         setContent {
             OnTheWayApp(pendingDeepLink = pendingDeepLink)

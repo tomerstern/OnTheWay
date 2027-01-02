@@ -40,6 +40,10 @@ class GmailApiException(
         if (apiMessage != null) append(": $apiMessage")
     },
 ) {
+    /** The access token is no longer valid, usually because the user revoked access. */
+    val isTokenRejected: Boolean
+        get() = httpCode == 401
+
     /** True once retries are exhausted on a quota error - at that point every other in-flight call is failing too, so the whole batch should stop rather than burn retries per-message. */
     val isRateLimited: Boolean
         get() = httpCode == 429 || (httpCode == 403 && reason in RATE_LIMIT_REASONS)

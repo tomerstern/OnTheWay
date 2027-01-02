@@ -41,22 +41,29 @@ class BackfillEmailStatusWorker @AssistedInject constructor(
             return Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Not signed in"))
         }
 
-        return when (val outcome = authorizationManager.requestAccess()) {
-            is GmailAuthorizationOutcome.Granted -> runBackfill(userId)
+        return backfillWithGmail(userId, mayRenewToken = true)
+    }
+
+    private suspend fun backfillWithGmail(userId: String, mayRenewToken: Boolean): Result =
+        when (val outcome = authorizationManager.requestAccess()) {
+            is GmailAuthorizationOutcome.Granted -> runBackfill(userId, mayRenewToken)
             is GmailAuthorizationOutcome.ConsentRequired ->
                 Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Gmail access needs to be re-granted - open the app to sign in again"))
             is GmailAuthorizationOutcome.Failure ->
                 Result.failure(workDataOf(KEY_ERROR_MESSAGE to outcome.message))
         }
-    }
 
-    private suspend fun runBackfill(userId: String): Result = try {
+    private suspend fun runBackfill(userId: String, mayRenewToken: Boolean): Result = try {
         backfillEmailStatusUseCase.backfill(userId)
         backfillAmazonOrdersUseCase.backfill(userId)
         backfillStoreOrdersUseCase.backfill(userId)
         Result.success()
     } catch (e: GmailApiException) {
-        if (e.isRateLimited) Result.retry() else Result.failure(workDataOf(KEY_ERROR_MESSAGE to e.message))
+        when {
+            e.isRateLimited -> Result.retry()
+            e.isTokenRejected && mayRenewToken -> backfillWithGmail(userId, mayRenewToken = false)
+            else -> Result.failure(workDataOf(KEY_ERROR_MESSAGE to e.message))
+        }
     }
 
     companion object {

@@ -38,4 +38,6 @@
         <item quantity="two">לפני יומיים</item>
         <item quantity="other">לפני %d ימים</item>
     </plurals>
+    <string name="gmail_data_notice">האפליקציה קוראת את המיילים כדי למצוא הזמנות ומשלוחים. הקריאה נעשית בטלפון, ותוכן המיילים לא נשלח לאף אחד. רק אם מוסיפים מפתח מעקב, מספרי המעקב נשלחים לשירות המעקב שבחרתם.</string>
+    <string name="privacy_policy">מדיניות הפרטיות</string>
 </resources>

@@ -53,6 +53,7 @@ import com.tomer.ontheway.core.data.R as DataR
 import com.tomer.ontheway.core.data.datastore.ThemeMode
 import com.tomer.ontheway.core.data.locale.AppLanguage
 import com.tomer.ontheway.core.data.notification.NotificationType
+import com.tomer.ontheway.core.ui.GmailDataNotice
 import com.tomer.ontheway.core.ui.theme.PillShape
 import java.text.DateFormat
 import java.util.Date
@@ -181,6 +182,7 @@ fun SettingsScreen(
                 SettingsSectionCard(title = stringResource(R.string.settings_account_header)) {
                     Text(text = signedInEmail ?: stringResource(R.string.settings_not_signed_in))
                     if (signedInEmail == null) {
+                        GmailDataNotice(modifier = Modifier.padding(top = 10.dp))
                         ConnectGmailButton(viewModel)
                     } else {
                         OutlinedButton(onClick = viewModel::signOut, shape = PillShape, modifier = Modifier.padding(top = 10.dp)) {

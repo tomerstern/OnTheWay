@@ -1,20 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onboarding_welcome">ברוכים הבאים ל-OnTheWay</string>
+    <string name="onboarding_step">שלב %1$d מתוך %2$d</string>
+    <string name="onboarding_back">חזרה לשלב הקודם</string>
     <string name="onboarding_continue">המשך</string>
-    <string name="onboarding_sign_in">התחברות עם Google</string>
-    <string name="onboarding_signed_in_as">מחובר כ-%1$s</string>
-    <string name="onboarding_request_notifications">אפשר התראות</string>
-    <string name="onboarding_request_battery">בטל אופטימיזציית סוללה (מומלץ לסריקה בזמן)</string>
-    <string name="onboarding_api_key_title">לא צריך מפתח מעקב. אם יש לכם מפתח API של Ship24, אפשר להזין אותו כאן למעקב רציף.</string>
-    <string name="onboarding_api_key_label">מפתח API (לא חובה)</string>
-    <string name="onboarding_api_key_get">לחץ כאן לקבלת מפתח API חינמי</string>
-    <string name="onboarding_api_key_save">שמור והמשך</string>
-    <string name="onboarding_api_key_skip">המשך בלי מפתח (אפשר להוסיף בהגדרות)</string>
-    <string name="onboarding_gmail_explanation">חיבור Gmail מאפשר למצוא חבילות במיילים. אפשר גם להמשיך בלעדיו, ולחבר אותו אחר כך בהגדרות.</string>
-    <string name="onboarding_skip_gmail">המשך בלי Gmail</string>
-    <string name="onboarding_with_gmail">האפליקציה מתעדכנת מהמיילים, ומהודעות SMS אם מפעילים אותן בהגדרות.</string>
-    <string name="onboarding_without_gmail">בלי Gmail, אפשר להוסיף חבילות ידנית ולקבל עדכונים מהודעות SMS. ההודעות נקראות רק בטלפון הזה.</string>
+    <string name="onboarding_allow">אישור</string>
+    <string name="onboarding_allowed">אושר</string>
+    <string name="onboarding_open_settings">פתח את הגדרות האפליקציה</string>
+
+    <!-- Each language is always named in itself, so it can be found from the other one. -->
+    <string name="onboarding_language_hebrew" translatable="false">עברית</string>
+    <string name="onboarding_language_english" translatable="false">English</string>
+    <string name="onboarding_language_system">לפי המערכת</string>
+    <string name="onboarding_current_language">עברית</string>
+
+    <string name="onboarding_sms_title">עדכונים מהודעות SMS</string>
+    <string name="onboarding_sms_body">חלק מהעדכונים על משלוחים מגיעים רק ב-SMS ולא במייל.</string>
+    <string name="onboarding_sms_point_updates">סטטוס החבילה מתעדכן לפי ההודעות</string>
+    <string name="onboarding_sms_point_pickup">רואים איפה החבילה מחכה ומה קוד האיסוף</string>
+    <string name="onboarding_sms_point_private">ההודעות נקראות רק בטלפון הזה ולא נשלחות לשום מקום</string>
     <string name="onboarding_enable_sms">הפעל סריקת SMS</string>
     <string name="onboarding_sms_enabled">סריקת SMS פעילה</string>
+    <string name="onboarding_skip_sms">המשך בלי SMS</string>
+    <string name="onboarding_sms_refused">אין לאפליקציה הרשאה לקרוא SMS. אפשר לאשר אותה בהגדרות האפליקציה, תחת ״הרשאות״. אם האישור חסום, פתחו שם את תפריט שלוש הנקודות ובחרו ״אישור הגדרות מוגבלות״.</string>
+
+    <string name="onboarding_gmail_title">חבילות מהמייל</string>
+    <string name="onboarding_gmail_body">חיבור Gmail מאפשר למצוא לבד את החבילות שהזמנתם.</string>
+    <string name="onboarding_gmail_point_find">הזמנות ומספרי מעקב נוספים לרשימה מתוך המיילים</string>
+    <string name="onboarding_gmail_point_read_only">קריאה בלבד. האפליקציה לא יכולה לשלוח או למחוק מיילים</string>
+    <string name="onboarding_gmail_point_optional">אפשר גם להוסיף חבילות ידנית, ולחבר את Gmail אחר כך בהגדרות</string>
+    <string name="onboarding_sign_in">התחברות עם Google</string>
+    <string name="onboarding_signed_in_as">מחובר כ-%1$s</string>
+    <string name="onboarding_skip_gmail">המשך בלי Gmail</string>
+    <string name="onboarding_gmail_failed">החיבור ל-Gmail לא הצליח. אפשר לנסות שוב, או להמשיך בלעדיו.</string>
+
+    <string name="onboarding_background_title">עדכונים בזמן</string>
+    <string name="onboarding_background_body">כדי לדעת על שינוי גם כשהאפליקציה סגורה, כדאי לאשר את שני אלה.</string>
+    <string name="onboarding_battery_title">פעילות ברקע</string>
+    <string name="onboarding_battery_description">בלי הגבלת סוללה, הסריקה רצה בזמן</string>
+    <string name="onboarding_notifications_title">התראות</string>
+    <string name="onboarding_notifications_description">הודעה כשחבילה זזה, מחכה לאיסוף או נמסרה</string>
+
+    <string name="onboarding_api_key_title">מעקב רציף (לא חובה)</string>
+    <string name="onboarding_api_key_body">האפליקציה עובדת גם בלי מפתח, לפי המיילים וה-SMS. עם מפתח API של Ship24 היא בודקת את הסטטוס גם מול חברת המעקב.</string>
+    <string name="onboarding_api_key_label">מפתח API</string>
+    <string name="onboarding_api_key_get">לחץ כאן לקבלת מפתח API חינמי</string>
+    <string name="onboarding_api_key_save">שמור וסיים</string>
+    <string name="onboarding_api_key_skip">סיים בלי מפתח (אפשר להוסיף בהגדרות)</string>
 </resources>

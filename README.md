@@ -5,10 +5,10 @@ tracks them in one place, using Ship24 or 17TRACK. Everything stays on your phon
 Hebrew (right-to-left) and English UI.
 
 **[Download the APK](https://github.com/tomerstern/OnTheWay/releases/latest)** (Android 8.0 or later). It works
-from text messages and manual adding, with an optional tracking API key. Connecting Gmail in the downloaded
-app works only for Google accounts the author has approved; for your own mailbox, build the app with your own
-Google Cloud project. The setup guide below is in Hebrew, and the full specification is in
-[SPEC.md](SPEC.md) (English).
+from text messages, Gmail and manual adding, with an optional tracking API key. Google has not verified the app
+yet, so it shows a warning when you connect Gmail and limits how many new people can connect. The
+[privacy policy](https://tomerstern.github.io/ontheway/privacy.html) explains what the app reads. The setup guide
+below is in Hebrew, and the full specification is in [SPEC.md](SPEC.md) (English).
 
 ---
 
@@ -21,9 +21,10 @@ Ship24 או 17TRACK. כל הנתונים נשמרים מקומית במכשיר 
 1. בטלפון, היכנסו ל[עמוד ההורדה](https://github.com/tomerstern/OnTheWay/releases/latest) והורידו את קובץ ה-APK
    (אנדרואיד 8.0 ומעלה).
 2. פתחו את הקובץ, ואשרו לדפדפן להתקין אפליקציות אם הטלפון מבקש.
-3. בפתיחה הראשונה בחרו "המשך בלי Gmail". חיבור Gmail בקובץ הזה עובד רק לחשבונות Google שמפתח האפליקציה
-   אישר. כדי לחבר תיבה אחרת צריך לבנות את האפליקציה לפי המדריך בהמשך.
-4. אם הטלפון חוסם את ההרשאה לקריאת הודעות SMS: הגדרות הטלפון → אפליקציות → OnTheWay → תפריט שלוש הנקודות →
+3. אפשר לחבר Gmail או לבחור "המשך בלי Gmail". גוגל עוד לא אימתה את האפליקציה, ולכן בחיבור תופיע אזהרה, ויש
+   מגבלה על מספר האנשים החדשים שיכולים להתחבר. מה האפליקציה קוראת מוסבר
+   ב[מדיניות הפרטיות](https://tomerstern.github.io/ontheway/privacy.html).
+4. אם הטלפון חוסם את ההרשאה לקריאת הודעות SMS: הגדרות הטלפון → אפליקציות → on the way → תפריט שלוש הנקודות →
    "אישור הגדרות מוגבלות", ואז להפעיל שוב.
 
 ## בנייה עצמית
@@ -148,11 +149,12 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 ## שלב 4: הפעלה ראשונית וחיבור ל-Gmail
 
-בפתיחה הראשונה של האפליקציה יופיע אשף הכנסה (onboarding) שמבקש:
+בפתיחה הראשונה של האפליקציה יופיע אשף הכנסה (onboarding) בן 4 שלבים. אפשר לדלג על כל שלב:
 
-1. התחברות עם חשבון Google (אפשר גם לבחור "המשך בלי Gmail" ולחבר אותו אחר כך בהגדרות) - ודאו שזו אותה כתובת שהוספתם כ-test user בשלב 1.
-2. אישור גישה ל-Gmail (קריאה בלבד - `gmail.readonly`).
-3. הזנת מפתח API לספק מעקב (ניתן גם לדלג ולהזין מאוחר יותר במסך ההגדרות).
+1. הפעלת סריקת הודעות SMS.
+2. התחברות עם חשבון Google (אפשר גם לבחור "המשך בלי Gmail" ולחבר אותו אחר כך בהגדרות) - ודאו שזו אותה כתובת שהוספתם כ-test user בשלב 1. אחריה מופיע אישור הגישה ל-Gmail (קריאה בלבד - `gmail.readonly`).
+3. פעילות ברקע בלי הגבלת סוללה, והתראות.
+4. הזנת מפתח API לספק מעקב (ניתן גם לדלג ולהזין מאוחר יותר במסך ההגדרות).
 
 ## שלב 5: הזנת מפתח API לספק מעקב (Ship24 / 17TRACK)
 

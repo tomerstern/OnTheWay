@@ -15,7 +15,7 @@ earlier one, and don't skip ahead on section 11's "future expansion" items (iOS/
 
 OnTheWay: a native Android app (Kotlin, Jetpack Compose) that scans a Gmail account for shipment
 emails, detects tracking numbers, and tracks packages via Ship24/17TRACK. Single user, local-only
-storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detail.
+storage (Room), Hebrew (RTL) and English UI, by the system language unless chosen in the app. See SPEC.md for full detail.
 
 ## Module structure
 
@@ -83,6 +83,10 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
 
 ## Installing on the physical device
 
+- The user has two phones, an S26 (SM-S948B, daily use, real data, Gmail and SMS connected) and an S20
+  (SM-G980F, for testing). Install every new version on both when both are connected (the script does that
+  by itself). Test on the S20; use the S26 only for what needs Gmail or SMS. With both connected, give
+  `adb` a `-s <serial>`.
 - No need to ask before building and installing on the user's phone — do it whenever a change is
   ready to try, without stopping to confirm first. This replaces the earlier "always ask before
   installing" habit; the rules below are what still make that safe to do unprompted.
@@ -203,6 +207,9 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
   revoked) every time a scan needs one. Don't add `requestOfflineAccess()` until there's an actual
   backend to exchange that code safely.
 
+- Play services caches the access token and returns it even after the user revoked access, so Gmail answers 401 and
+  no consent screen shows. Connecting Gmail therefore uses `requestAccess(ignoreCachedToken = true)`, and a token that
+  got a 401 is cleared from the cache and requested again once per scan.
 - Gmail is optional. `UserPreferences.userId` finds the user's data and never changes once set;
   `signedInEmail` only says whether there is a mailbox to read. Never use one in place of the other.
   Connecting another mailbox clears the scan position, which is stored per `userId`.
@@ -283,10 +290,10 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
 
 ## UI/device-testing fixes (post-Phase 6 bug pass)
 
-- The app's language is chosen in Settings (עברית / English / follow system) and defaults to Hebrew
-  regardless of the device's language - see "In-app language choice" below. Without the override
+- The app's language is chosen on the first onboarding page or in Settings (עברית / English / follow system) and
+  defaults to follow system - see "In-app language choice" below. Without the override
   (`AppLocale.wrap`, applied in both `OnTheWayApplication.attachBaseContext` and
-  `MainActivity.attachBaseContext`), a device set to English would serve `values-en/strings.xml`.
+  `MainActivity.attachBaseContext`), an explicit choice would have no effect.
   It does **not** respect a per-app language set via system Settings on API 33+.
 - `OkHttpImageCacheRepository.downloadAndCache` returns a `file://` URI (`file.toURI().toString()`),
   not a bare absolute path - Coil's String model mapper can't resolve a schemeless path to a
@@ -849,13 +856,14 @@ storage (Room), Hebrew (RTL, default) and English UI. See SPEC.md for full detai
 ## In-app language choice / tab haptics / FAB side
 
 - `AppLocale` (`:core:data`, `locale/`) owns the language choice (`AppLanguage.SYSTEM`/`HEBREW`/
-  `ENGLISH`, default `HEBREW`). It's stored in SharedPreferences, not `UserPreferences`' DataStore,
+  `ENGLISH`, default `SYSTEM`). It's stored in SharedPreferences, not `UserPreferences`' DataStore,
   because `attachBaseContext` runs before injection and needs it synchronously. `SYSTEM` takes the
   first system language that's Hebrew or English, and falls back to English when there is none.
-- Changing the language calls `Activity.recreate()` from `SettingsScreen`. The *application* context
+- Changing the language calls `Activity.recreate()` from `SettingsScreen` or `OnboardingScreen`. The *application* context
   keeps the language it had at process start, so anything reading strings from it must re-wrap it
-  first, as `NotificationHelper.localizedContext` does. `SettingsViewModel.setLanguage` also re-runs
-  `createChannels()`, which is what renames the channels in Android's own settings.
+  first, as `NotificationHelper.localizedContext` does. Both ViewModels' `setLanguage` also re-runs
+  `createChannels()`, which is what renames the channels in Android's own settings. `MainActivity.onCreate` sets the
+  window's layout direction itself: `recreate()` reuses the old window, which otherwise stays LTR (or RTL).
 - ViewModels never hold display text, only a string resource id (`AppMessage` in `AppViewModel.kt`).
   In composables outside composition (e.g. a `LaunchedEffect`), use `LocalResources.current`, not
   `LocalContext.current.getString` - lint fails on the latter. `StoreDefinition.displayName` in

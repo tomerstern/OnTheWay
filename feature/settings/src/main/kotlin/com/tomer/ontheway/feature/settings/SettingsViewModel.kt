@@ -223,7 +223,7 @@ class SettingsViewModel @Inject constructor(
             when (val result = googleSignInManager.signIn(activityContext)) {
                 is GoogleSignInResult.Success -> {
                     pendingEmail = result.email
-                    handleGmailAuthorization(authorizationManager.requestAccess())
+                    handleGmailAuthorization(authorizationManager.requestAccess(ignoreCachedToken = true))
                 }
                 is GoogleSignInResult.Failure -> _gmailConnectFailed.value = true
             }

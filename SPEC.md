@@ -53,7 +53,7 @@ Key interfaces in domain:
 
 ### 4.1 Text message (SMS) scanning
 - Optional and off by default (user-requested addition). Turning it on is what asks for the
-  READ_SMS permission - in Settings, or in onboarding when Gmail was skipped. It runs as part of every scan: the first one looks back 30 days, later ones only
+  READ_SMS permission - in Settings or in onboarding. It runs as part of every scan: the first one looks back 30 days, later ones only
   at messages received since.
 - A message counts when it names a tracking number the app already follows and reports a shipping status.
   Only Israel Post's, Cheetah's, HFD's (Epost) and Parcel Home's messages may also open a new package. All other messages are ignored; no message is
@@ -270,8 +270,8 @@ used to identify the store and display its icon.
   (with confirmation).
 
 ## 10. User Interface
-- The app UI is available in Hebrew (full RTL) and English (LTR). The language is user-selectable in
-  Settings (Hebrew / English / Follow system, default Hebrew), superseding this section's original
+- The app UI is available in Hebrew (full RTL) and English (LTR). The language is user-selectable on
+  the first onboarding page and in Settings (Hebrew / English / Follow system, default Follow system), superseding this section's original
   Hebrew-only design per the user's own request. "Follow system" uses English when the system
   language is neither Hebrew nor English. The add-package button sits on the left in Hebrew and on
   the right in English.
@@ -279,7 +279,7 @@ used to identify the store and display its icon.
   Settings (Light / Dark / Follow system, default Follow system) - an explicit in-app toggle,
   superseding this section's original "always follows the system setting, never an in-app toggle"
   design per the user's own request.
-  All strings in strings.xml (Hebrew as default), so additional languages can be added later.
+  All strings in strings.xml (Hebrew in the default folder), so additional languages can be added later.
 - Main screen: list of active packages, sorted by last update. Each card shows:
   product thumbnail, product name, store icon, colored status chip, last-update description and relative time,
   and a 4-step progress bar: step 1 "נקלט" (info received), step 2 "בדרך" (in transit, including
@@ -301,9 +301,9 @@ used to identify the store and display its icon.
 - Archive screen.
 - Settings screen: Gmail account + connect/disconnect, tracking provider selection + API key, refresh
   interval, notification toggles, "Scan now", last sync status.
-- Onboarding: Google sign-in and Gmail permission, or continue without Gmail (which then offers SMS
-  scanning); notification permission, request exemption from battery optimization (so WorkManager runs on
-  time), optional API key entry.
+- Onboarding: one page per step, with "step 2 of 4" and a progress bar, and a way back. Every step can be
+  skipped: (1) SMS scanning, with the language choice, (2) Google sign-in and Gmail permission, (3) exemption from battery
+  optimization (so WorkManager runs on time) and the notification permission, (4) API key entry.
 
 ## 11. Data, Security and Future Expansion
 - All data is stored locally only (Room). No cloud sync in phase 1.
@@ -347,4 +347,4 @@ used to identify the store and display its icon.
 - Delivery produces a notification with an Archive button; a package is archived automatically only
   if the user has opted into that in Settings (section 9) - off by default.
 - A new tracking number returned by the provider is added to the same package and starts being tracked.
-- The app is displayed in Hebrew (RTL, default) or English (LTR), as chosen in Settings, and supports dark mode.
+- The app is displayed in Hebrew (RTL) or English (LTR), by the system language or as chosen in the app, and supports dark mode.

@@ -71,16 +71,19 @@ class ScanMailboxWorker @AssistedInject constructor(
             ?: return Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Not signed in"))
         if (userPreferences.signedInEmail.first() == null) return runScan(userId, hasGmail = false)
 
-        return when (val outcome = authorizationManager.requestAccess()) {
-            is GmailAuthorizationOutcome.Granted -> runScan(userId, hasGmail = true)
+        return scanWithGmail(userId, mayRenewToken = true)
+    }
+
+    private suspend fun scanWithGmail(userId: String, mayRenewToken: Boolean): Result =
+        when (val outcome = authorizationManager.requestAccess()) {
+            is GmailAuthorizationOutcome.Granted -> runScan(userId, hasGmail = true, mayRenewToken = mayRenewToken)
             is GmailAuthorizationOutcome.ConsentRequired ->
                 Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Gmail access needs to be re-granted - open the app to sign in again"))
             is GmailAuthorizationOutcome.Failure ->
                 Result.failure(workDataOf(KEY_ERROR_MESSAGE to outcome.message))
         }
-    }
 
-    private suspend fun runScan(userId: String, hasGmail: Boolean): Result = try {
+    private suspend fun runScan(userId: String, hasGmail: Boolean, mayRenewToken: Boolean = false): Result = try {
         val result = if (hasGmail) {
             scanMailboxUseCase.scan(userId) { processed, total ->
                 setProgress(workDataOf(KEY_PROCESSED to processed, KEY_TOTAL to total))
@@ -119,7 +122,11 @@ class ScanMailboxWorker @AssistedInject constructor(
             ),
         )
     } catch (e: GmailApiException) {
-        if (e.isRateLimited) Result.retry() else Result.failure(workDataOf(KEY_ERROR_MESSAGE to e.message))
+        when {
+            e.isRateLimited -> Result.retry()
+            e.isTokenRejected && mayRenewToken -> scanWithGmail(userId, mayRenewToken = false)
+            else -> Result.failure(workDataOf(KEY_ERROR_MESSAGE to e.message))
+        }
     }
 
     /** The first run looks back a month and is silent about status changes, since those are old news. */

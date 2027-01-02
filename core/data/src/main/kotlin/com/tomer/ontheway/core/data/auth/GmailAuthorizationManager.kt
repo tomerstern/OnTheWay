@@ -4,6 +4,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
@@ -26,26 +28,39 @@ sealed interface GmailAuthorizationOutcome {
  * Once granted, [requestAccess] renews silently (no UI) on every call unless the user has revoked
  * access, in which case it returns [GmailAuthorizationOutcome.ConsentRequired] with a
  * [PendingIntent] that must be launched from an Activity to re-consent.
+ *
+ * Play services keeps the token in a cache and can go on returning it after the user revoked access in their
+ * Google account. Gmail then answers 401, and no consent screen ever shows. Clearing that token from the cache
+ * is what makes Play services ask Google again.
  */
 @Singleton
 class GmailAuthorizationManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val accessTokenHolder: GmailAccessTokenHolder,
 ) {
-    suspend fun requestAccess(): GmailAuthorizationOutcome {
+    /** [ignoreCachedToken] is for when the user connects Gmail: a revoked access has to show the consent screen right there. */
+    suspend fun requestAccess(ignoreCachedToken: Boolean = false): GmailAuthorizationOutcome = try {
+        var result = authorize()
+        val token = result.accessToken
+        if (!result.hasResolution() && token != null && (ignoreCachedToken || token == accessTokenHolder.rejectedToken)) {
+            Identity.getAuthorizationClient(context).clearToken(ClearTokenRequest.builder().setToken(token).build()).awaitTask()
+            accessTokenHolder.rejectedToken = null
+            result = authorize()
+        }
+        if (result.hasResolution()) {
+            GmailAuthorizationOutcome.ConsentRequired(requireNotNull(result.pendingIntent))
+        } else {
+            granted(requireNotNull(result.accessToken))
+        }
+    } catch (e: ApiException) {
+        GmailAuthorizationOutcome.Failure(e.message ?: "Gmail authorization failed")
+    }
+
+    private suspend fun authorize(): AuthorizationResult {
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(listOf(Scope(GMAIL_READONLY_SCOPE)))
             .build()
-        return try {
-            val result = Identity.getAuthorizationClient(context).authorize(request).awaitTask()
-            if (result.hasResolution()) {
-                GmailAuthorizationOutcome.ConsentRequired(requireNotNull(result.pendingIntent))
-            } else {
-                granted(requireNotNull(result.accessToken))
-            }
-        } catch (e: ApiException) {
-            GmailAuthorizationOutcome.Failure(e.message ?: "Gmail authorization failed")
-        }
+        return Identity.getAuthorizationClient(context).authorize(request).awaitTask()
     }
 
     /** Call from the Activity's result callback after launching the [GmailAuthorizationOutcome.ConsentRequired] intent. */

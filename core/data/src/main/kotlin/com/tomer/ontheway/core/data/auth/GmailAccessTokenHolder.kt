@@ -8,4 +8,8 @@ import javax.inject.Singleton
 class GmailAccessTokenHolder @Inject constructor() {
     @Volatile
     var token: String? = null
+
+    /** The last token Gmail answered 401 to, so [GmailAuthorizationManager] doesn't accept it from the cache again. */
+    @Volatile
+    var rejectedToken: String? = null
 }

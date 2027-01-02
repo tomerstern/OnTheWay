@@ -62,7 +62,7 @@ fun OnTheWayTopBar(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_on_the_way_logo_full),
+                painter = painterResource(com.tomer.ontheway.core.ui.R.drawable.ic_on_the_way_logo_full),
                 contentDescription = stringResource(R.string.app_brand_name),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.height(48.dp),

@@ -35,4 +35,6 @@
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
     </plurals>
+    <string name="gmail_data_notice">The app reads your emails to find orders and shipments. This happens on your phone, and the content of your emails isn\'t sent to anyone. Only if you add a tracking key, tracking numbers are sent to the tracking service you chose.</string>
+    <string name="privacy_policy">Privacy policy</string>
 </resources>

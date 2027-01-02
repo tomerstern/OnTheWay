@@ -5,7 +5,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import java.util.Locale
 
-/** User-selectable in Settings. [HEBREW] is the default, so the app never changes language on its own. */
+/** User-selectable on the first onboarding page and in Settings. [SYSTEM] is the default. */
 enum class AppLanguage {
     SYSTEM,
     HEBREW,
@@ -27,7 +27,7 @@ object AppLocale {
     fun getLanguage(context: Context): AppLanguage =
         prefs(context).getString(KEY_LANGUAGE, null)
             ?.let { stored -> runCatching { AppLanguage.valueOf(stored) }.getOrNull() }
-            ?: AppLanguage.HEBREW
+            ?: AppLanguage.SYSTEM
 
     fun setLanguage(context: Context, language: AppLanguage) {
         prefs(context).edit().putString(KEY_LANGUAGE, language.name).apply()

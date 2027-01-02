@@ -12,6 +12,12 @@ class GmailAuthInterceptor @Inject constructor(
         val request = chain.request().let {
             if (token != null) it.newBuilder().addHeader("Authorization", "Bearer $token").build() else it
         }
-        return chain.proceed(request)
+        val response = chain.proceed(request)
+        if (response.code == HTTP_UNAUTHORIZED) tokenHolder.rejectedToken = token
+        return response
+    }
+
+    private companion object {
+        const val HTTP_UNAUTHORIZED = 401
     }
 }
